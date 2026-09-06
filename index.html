@@ -4,7 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>مواقيت الصلاة والقبلة والقرآن الكريم</title>
-  <link rel="icon" type="image/jpeg" href="logo.jpg">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1B4332">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="مواقيت الصلاة">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -965,13 +972,113 @@
       animation: fadeIn 0.3s ease;
     }
 
-    .page.active {
-      display: block;
+    /* Periodic Dhikr Reminder Card */
+    .reminder-card {
+      background: linear-gradient(135deg, rgba(20, 50, 36, 0.95), rgba(10, 30, 20, 0.95));
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .reminder-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .reminder-header h3 {
+      font-size: 15px;
+      color: var(--gold);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reminder-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .reminder-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: rgba(7, 21, 16, 0.7);
+      border: 1px dashed rgba(212, 175, 55, 0.4);
+      border-radius: 12px;
+      font-family: 'Amiri', serif;
+      font-size: 17px;
+      color: var(--gold-light);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    /* Install Guide Card */
+    .install-guide-card {
+      background: rgba(14, 36, 24, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .ig-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .ig-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ig-tab-btn {
+      flex: 1;
+      padding: 8px;
+      background: rgba(7, 21, 16, 0.8);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .ig-tab-btn.active {
+      background: var(--gold);
+      color: #071510;
+      border-color: var(--gold);
+    }
+
+    .ig-content {
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.8;
+    }
+
+    .ig-content ol {
+      padding-right: 20px;
+      margin: 0;
+    }
+
+    .ig-content li {
+      margin-bottom: 6px;
+    }
+
+    .ig-step-highlight {
+      color: var(--gold);
+      font-weight: 700;
     }
   </style>
 </head>
@@ -1090,7 +1197,7 @@
         </div>
         <div class="adhan-header">
           <label class="adhan-toggle-wrap">
-            <input type="checkbox" id="auto-adhan-toggle" checked>
+            <input type="checkbox" id="auto-adhan-toggle" checked onchange="onAutoAdhanToggle(this.checked)">
             تشغيل الأذان تلقائياً فور دخول وقت كل صلاة
           </label>
         </div>
@@ -1115,6 +1222,51 @@
         </div>
       </div>
 
+      <!-- Periodic Dhikr Reminder (Every 10 Minutes) -->
+      <div class="reminder-card">
+        <div class="reminder-header">
+          <h3><span>🔔</span> منبه الأذكار التلقائي (كل 10 دقائق)</h3>
+          <label class="adhan-toggle-wrap">
+            <input type="checkbox" id="dhikr-interval-toggle" checked onchange="toggleDhikrInterval(this.checked)">
+            تفعيل
+          </label>
+        </div>
+        <p class="reminder-desc">تنبيه وإشعار بالذكر والصلاة على النبي ﷺ كل 10 دقائق لتعطير لسانك بذكر الله أثناء تصفحك.</p>
+        <div class="reminder-box" id="current-live-dhikr">
+          «سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ»
+        </div>
+      </div>
+
+      <!-- How to Install to Phone Home Screen Guide -->
+      <div class="install-guide-card">
+        <div class="ig-header">
+          <span>📲</span>
+          <span>طريقة تثبيت التطبيق على شاشة هاتفك الرئيسية</span>
+        </div>
+        <div class="ig-tabs">
+          <button class="ig-tab-btn active" id="ig-btn-ios" onclick="switchInstallTab('ios')">🍎 آيفون (iPhone - Safari)</button>
+          <button class="ig-tab-btn" id="ig-btn-android" onclick="switchInstallTab('android')">🤖 أندرويد (Android - Chrome)</button>
+        </div>
+        <div class="ig-content" id="ig-content-ios">
+          <ol>
+            <li>افتح رابط التطبيق في متصفح <strong>Safari</strong> على الآيفون.</li>
+            <li>اضغط على زر المشاركة <span class="ig-step-highlight">(مربع وسهم لأعلى ⎋)</span> أسفل شاشة المتصفح.</li>
+            <li>انزل لأسفل واختر <span class="ig-step-highlight">«إضافة إلى الشاشة الرئيسية (Add to Home Screen)»</span>.</li>
+            <li>اضغط على <strong>«إضافة (Add)»</strong> في الزاوية العلوية.</li>
+            <li>ستظهر أيقونة التطبيق الرسمية على شاشة هاتفك وتفتح كتطبيق كامل!</li>
+          </ol>
+        </div>
+        <div class="ig-content" id="ig-content-android" style="display: none;">
+          <ol>
+            <li>افتح رابط التطبيق في متصفح <strong>Google Chrome</strong> على هاتفك.</li>
+            <li>اضغط على زر القائمة <span class="ig-step-highlight">(الثلاث نقاط الرأسية ⋮)</span> في أعلى الزاوية.</li>
+            <li>اختر <span class="ig-step-highlight">«تثبيت التطبيق (Install app)»</span> أو <span class="ig-step-highlight">«إضافة إلى الشاشة الرئيسية»</span>.</li>
+            <li>اضغط <strong>«تثبيت (Install)»</strong> للتأكيد.</li>
+            <li>ستجد التطبيق موجوداً بين تطبيقات هاتفك بأيقونته الخاصة!</li>
+          </ol>
+        </div>
+      </div>
+
       <!-- English Developer Signature -->
       <div class="dev-footer">
         Created by <strong>Mohamed Elhediny</strong>
@@ -1126,12 +1278,23 @@
       <div class="card">
         <div class="quran-header">
           <h2>📖 المصحف الشريف كاملاً</h2>
-          <p>بصوت فضيلة القارئ الشيخ عبد الباسط عبد الصمد رحمه الله</p>
+          <p>اختر القارئ والرواية — 114 سورة كاملة</p>
         </div>
 
+        <!-- Reciter Selector -->
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <button class="quran-mode-btn active" id="btn-reciter-basit" onclick="switchReciter('basit')" style="flex:1;min-width:140px;">
+            🎙️ عبد الباسط عبد الصمد
+          </button>
+          <button class="quran-mode-btn" id="btn-reciter-minshawi" onclick="switchReciter('minshawi')" style="flex:1;min-width:140px;">
+            🎙️ محمد صديق المنشاوي
+          </button>
+        </div>
+
+        <!-- Mode Tabs (Murattal / Mujawwad) -->
         <div class="quran-mode-tabs">
-          <button class="quran-mode-btn active" id="btn-mode-murattal" onclick="switchQuranMode('murattal')">المصحف المرتل (كامل 114 سورة)</button>
-          <button class="quran-mode-btn" id="btn-mode-mujawwad" onclick="switchQuranMode('mujawwad')">المصحف المجود (تلاوة خاشعة)</button>
+          <button class="quran-mode-btn active" id="btn-mode-murattal" onclick="switchQuranMode('murattal')">المصحف المرتل (114 سورة)</button>
+          <button class="quran-mode-btn" id="btn-mode-mujawwad" onclick="switchQuranMode('mujawwad')" id="btn-mode-mujawwad-wrap">المصحف المجود ✨</button>
         </div>
 
         <input type="text" class="quran-search" id="quran-search-input" placeholder="🔍 ابحث عن اسم السورة..." oninput="filterSurahs(this.value)">
@@ -1406,6 +1569,7 @@
       audioPlaying: false,
       adhanVoice: 'abdulbasit',
       quranMode: 'murattal',
+      quranReciter: 'basit',
       currentSurahId: null,
       quranPlaying: false
     };
@@ -1437,6 +1601,50 @@
     // ═════════════════════════════════════════════════════════
     // INITIALIZATION
     // ═════════════════════════════════════════════════════════
+    // ═════════════════════════════════════════════════════════
+    // SERVICE WORKER REGISTRATION
+    // ═════════════════════════════════════════════════════════
+    let swRegistration = null;
+
+    async function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        swRegistration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        console.log('[App] Service Worker registered:', swRegistration.scope);
+        // Re-send prayer schedule to SW whenever it updates
+        swRegistration.addEventListener('updatefound', () => {
+          const newWorker = swRegistration.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'activated') sendPrayersToSW();
+          });
+        });
+      } catch (err) {
+        console.warn('[App] Service Worker registration failed:', err);
+      }
+    }
+
+    function sendPrayersToSW() {
+      if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+      const pt = STATE.prayerTimes;
+      if (!pt) return;
+      const toggle = document.getElementById('auto-adhan-toggle');
+      const prayers = [
+        { name: 'الفجر',   timeMs: pt.fajr.getTime() },
+        { name: 'الشروق',  timeMs: pt.sunrise.getTime() },
+        { name: 'الظهر',   timeMs: pt.dhuhr.getTime() },
+        { name: 'العصر',   timeMs: pt.asr.getTime() },
+        { name: 'المغرب',  timeMs: pt.maghrib.getTime() },
+        { name: 'العشاء',  timeMs: pt.isha.getTime() }
+      ];
+      navigator.serviceWorker.controller.postMessage({
+        type: 'SCHEDULE_PRAYERS',
+        data: {
+          prayers,
+          autoAdhanEnabled: toggle ? toggle.checked : true
+        }
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       loadSavedSettings();
       loadAdhkarState();
@@ -1444,9 +1652,26 @@
       renderAdhkar();
       renderQuranList(SURAHS);
       setupAudioListeners();
-      
+      registerServiceWorker();
+
       calculatePrayers();
       detectUserLocation();
+
+      // Unlock AudioContext and Audio elements on first user tap (crucial for mobile autoplay)
+      const unlockAudio = () => {
+        const audio = document.getElementById('adhan-audio');
+        if (audio) {
+          audio.src = ADHAN_SOURCES[STATE.adhanVoice] || 'adhan_abdulbasit.mp3';
+          audio.load();
+        }
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission();
+        }
+        document.removeEventListener('click', unlockAudio);
+        document.removeEventListener('touchstart', unlockAudio);
+      };
+      document.addEventListener('click', unlockAudio, { once: true });
+      document.addEventListener('touchstart', unlockAudio, { once: true });
     });
 
     function loadSavedSettings() {
@@ -1577,6 +1802,17 @@
       showToast('تم حفظ صوت الأذان المفضل');
     }
 
+    function onAutoAdhanToggle(enabled) {
+      // Notify Service Worker of new adhan toggle state
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({
+          type: 'SET_AUTO_ADHAN',
+          data: { enabled }
+        });
+      }
+      showToast(enabled ? '🔔 تم تفعيل الأذان التلقائي' : '🔕 تم إيقاف الأذان التلقائي');
+    }
+
     // ═════════════════════════════════════════════════════════
     // CLOCK & PRAYERS CALCULATION
     // ═════════════════════════════════════════════════════════
@@ -1645,6 +1881,10 @@
       renderPrayerTimes(prayerTimes);
       calculateQibla(STATE.lat, STATE.lng);
       updateNextPrayerCountdown(date);
+
+      // Send updated prayer schedule to Service Worker for background notifications
+      // Small delay ensures SW controller is ready after first registration
+      setTimeout(sendPrayersToSW, 500);
     }
 
     function formatTime(date) {
@@ -1749,14 +1989,36 @@
       const toggle = document.getElementById('auto-adhan-toggle');
       if (!toggle || !toggle.checked) return;
 
+      // 1. Show System Notification (Works on Android/Desktop even if tab is minimized)
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(`حان الآن موعد صلاة ${prayerName}`, {
+            body: 'الله أكبر الله أكبر - تقبل الله طاعتكم',
+            icon: 'logo.jpg',
+            tag: `adhan-${prayerName}`,
+            requireInteraction: true
+          });
+        } catch(e) {}
+      }
+
+      // 2. Play Adhan Audio
       const audio = document.getElementById('adhan-audio');
       if (audio) {
-        audio.src = ADHAN_SOURCES[STATE.adhanVoice] || 'adhan.mp3';
+        audio.src = ADHAN_SOURCES[STATE.adhanVoice] || 'adhan_abdulbasit.mp3';
         audio.currentTime = 0;
         audio.play().then(() => {
-          showToast(`🕌 حان الآن موعد ${prayerName} - الله أكبر`);
-        }).catch(() => {
-          showToast(`🕌 حان موعد ${prayerName}! انقر على الشاشة لسماع الأذان`);
+          showToast(`🕌 حان الآن موعد صلاة ${prayerName} - الأذان يرتفع`);
+        }).catch((err) => {
+          console.warn('Autoplay restricted by browser policy:', err);
+          showToast(`🕌 حان موعد صلاة ${prayerName}! انقر هنا أو على الشاشة لسماع الأذان`);
+          // Allow tapping anywhere on screen to trigger immediately
+          const tapToPlay = () => {
+            audio.play();
+            document.removeEventListener('click', tapToPlay);
+            document.removeEventListener('touchstart', tapToPlay);
+          };
+          document.addEventListener('click', tapToPlay, { once: true });
+          document.addEventListener('touchstart', tapToPlay, { once: true });
         });
       }
     }
@@ -1840,6 +2102,34 @@
       });
     }
 
+    function switchReciter(reciter) {
+      STATE.quranReciter = reciter;
+      document.getElementById('btn-reciter-basit').classList.toggle('active', reciter === 'basit');
+      document.getElementById('btn-reciter-minshawi').classList.toggle('active', reciter === 'minshawi');
+
+      // Minshawi has only Murattal — hide Mujawwad tab if Minshawi selected
+      const mujawwadBtn = document.getElementById('btn-mode-mujawwad');
+      if (reciter === 'minshawi') {
+        mujawwadBtn.style.opacity = '0.4';
+        mujawwadBtn.style.pointerEvents = 'none';
+        mujawwadBtn.title = 'المجود غير متوفر للمنشاوي';
+        STATE.quranMode = 'murattal';
+        document.getElementById('btn-mode-murattal').classList.add('active');
+        mujawwadBtn.classList.remove('active');
+        showToast('🎙️ تم اختيار الشيخ محمد صديق المنشاوي رحمه الله');
+      } else {
+        mujawwadBtn.style.opacity = '';
+        mujawwadBtn.style.pointerEvents = '';
+        mujawwadBtn.title = '';
+        showToast('🎙️ تم اختيار الشيخ عبد الباسط عبد الصمد رحمه الله');
+      }
+
+      // Re-play current surah with new reciter
+      if (STATE.currentSurahId && STATE.quranPlaying) {
+        playSurah(STATE.currentSurahId);
+      }
+    }
+
     function switchQuranMode(mode) {
       STATE.quranMode = mode;
       document.getElementById('btn-mode-murattal').classList.toggle('active', mode === 'murattal');
@@ -1849,7 +2139,8 @@
       if (STATE.currentSurahId && STATE.quranPlaying) {
         playSurah(STATE.currentSurahId);
       } else {
-        showToast(mode === 'murattal' ? 'المصحف المرتل - الشيخ عبد الباسط' : 'المصحف المجود - الشيخ عبد الباسط');
+        const reciterName = STATE.quranReciter === 'minshawi' ? 'المنشاوي' : 'عبد الباسط';
+        showToast(mode === 'murattal' ? `المصحف المرتل - ${reciterName}` : `المصحف المجود - ${reciterName}`);
       }
     }
 
@@ -1873,10 +2164,17 @@
 
       let streamUrl = '';
       let reciterType = '';
-      if (STATE.quranMode === 'mujawwad') {
+
+      if (STATE.quranReciter === 'minshawi') {
+        // Minshawi — Murattal only (server10)
+        streamUrl = `https://server10.mp3quran.net/minsh/${formattedNum}.mp3`;
+        reciterType = 'الشيخ محمد صديق المنشاوي (مصحف مرتل)';
+      } else if (STATE.quranMode === 'mujawwad') {
+        // Abdul Basit — Mujawwad (server7)
         streamUrl = `https://server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/${formattedNum}.mp3`;
         reciterType = 'الشيخ عبد الباسط عبد الصمد (تلاوة مجودة)';
       } else {
+        // Abdul Basit — Murattal (server7)
         streamUrl = `https://server7.mp3quran.net/basit/${formattedNum}.mp3`;
         reciterType = 'الشيخ عبد الباسط عبد الصمد (مصحف مرتل)';
       }
@@ -2133,6 +2431,108 @@
         updateCompassDisplay();
       }
     }
+
+    // ═════════════════════════════════════════════════════════
+    // PERIODIC 10-MINUTE DHIKR REMINDER SYSTEM
+    // ═════════════════════════════════════════════════════════
+    const PERIODIC_DHIKR_LIST = [
+      "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+      "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ",
+      "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+      "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ",
+      "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ",
+      "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا وَرَسُولًا",
+      "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ"
+    ];
+
+    let dhikrIntervalTimer = null;
+    let dhikrEnabled = true;
+
+    function startDhikrInterval() {
+      if (dhikrIntervalTimer) clearInterval(dhikrIntervalTimer);
+      if (!dhikrEnabled) return;
+
+      // 10 minutes = 600,000 milliseconds
+      const TEN_MINUTES_MS = 10 * 60 * 1000;
+
+      dhikrIntervalTimer = setInterval(() => {
+        triggerDhikrReminder();
+      }, TEN_MINUTES_MS);
+    }
+
+    function triggerDhikrReminder() {
+      if (!dhikrEnabled) return;
+
+      // Pick a random dhikr
+      const randomIdx = Math.floor(Math.random() * PERIODIC_DHIKR_LIST.length);
+      const dhikr = PERIODIC_DHIKR_LIST[randomIdx];
+
+      // Update box in UI
+      const box = document.getElementById('current-live-dhikr');
+      if (box) box.textContent = `«${dhikr}»`;
+
+      // Show toast on screen
+      showToast(`📿 ذكر وتذكير: ${dhikr}`);
+
+      // If user has enabled notifications, trigger system push notification
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('تذكير بذكر الله 📿', {
+            body: dhikr,
+            icon: 'logo.jpg',
+            tag: 'dhikr-reminder',
+            silent: false
+          });
+        } catch(e) {}
+      }
+    }
+
+    function toggleDhikrInterval(enabled) {
+      dhikrEnabled = enabled;
+      try {
+        localStorage.setItem('user_dhikr_interval_enabled', enabled ? 'true' : 'false');
+      } catch(e) {}
+
+      // Notify Service Worker
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({
+          type: 'SET_DHIKR',
+          data: { enabled, intervalMs: 600000 }
+        });
+      }
+
+      if (enabled) {
+        startDhikrInterval();
+        showToast('🔔 تم تفعيل تذكير الأذكار كل 10 دقائق');
+        triggerDhikrReminder();
+      } else {
+        if (dhikrIntervalTimer) clearInterval(dhikrIntervalTimer);
+        showToast('🔕 تم إيقاف منبه الأذكار التلقائي');
+      }
+    }
+
+    // ═════════════════════════════════════════════════════════
+    // INSTALL GUIDE TABS
+    // ═════════════════════════════════════════════════════════
+    function switchInstallTab(platform) {
+      document.getElementById('ig-btn-ios').classList.toggle('active', platform === 'ios');
+      document.getElementById('ig-btn-android').classList.toggle('active', platform === 'android');
+      document.getElementById('ig-content-ios').style.display = (platform === 'ios') ? 'block' : 'none';
+      document.getElementById('ig-content-android').style.display = (platform === 'android') ? 'block' : 'none';
+    }
+
+    // Init interval on startup
+    window.addEventListener('load', () => {
+      try {
+        const savedPref = localStorage.getItem('user_dhikr_interval_enabled');
+        if (savedPref !== null) {
+          dhikrEnabled = (savedPref === 'true');
+          const toggle = document.getElementById('dhikr-interval-toggle');
+          if (toggle) toggle.checked = dhikrEnabled;
+        }
+      startDhikrInterval();
+    });
 
     let toastTimer = null;
     function showToast(msg) {
