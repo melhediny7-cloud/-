@@ -1,0 +1,59 @@
+name: prayer_times_app
+description: تطبيق أوقات الصلاة والقبلة والأذكار
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # أوقات الصلاة
+  adhan: ^1.1.1
+
+  # الموقع الجغرافي
+  geolocator: ^11.0.0
+  geocoding: ^3.0.0
+
+  # البوصلة
+  flutter_compass: ^0.8.0
+
+  # الإشعارات
+  flutter_local_notifications: ^17.0.0
+  timezone: ^0.9.4
+
+  # واجهة المستخدم
+  cupertino_icons: ^1.0.2
+  flutter_svg: ^2.0.9
+  google_fonts: ^6.1.0
+
+  # حفظ الإعدادات
+  shared_preferences: ^2.2.2
+
+  # إدارة الحالة
+  provider: ^6.1.1
+
+  # أذونات
+  permission_handler: ^11.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/fonts/
+
+  fonts:
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
+        - asset: assets/fonts/Amiri-Bold.ttf
+          weight: 700
