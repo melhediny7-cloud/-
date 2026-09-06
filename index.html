@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>مواقيت الصلاة والقبلة والأذكار</title>
+  <title>مواقيت الصلاة والقبلة والقرآن الكريم</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <!-- Local Adhan Library (Offline & Guaranteed) -->
+  <!-- Local Adhan Library (Offline Guaranteed) -->
   <script src="adhan.min.js"></script>
   <style>
     :root {
@@ -46,15 +47,15 @@
     }
 
     .container {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       padding: 16px;
     }
 
-    /* Header */
+    /* App Header with Logo */
     .app-header {
       text-align: center;
-      padding: 18px 0 12px;
+      padding: 14px 0 12px;
       border-bottom: 1px solid var(--card-border);
       margin-bottom: 16px;
       position: relative;
@@ -64,15 +65,32 @@
       content: '';
       position: absolute;
       bottom: -1px;
-      left: 20%;
-      right: 20%;
+      left: 15%;
+      right: 15%;
       height: 2px;
       background: linear-gradient(90deg, transparent, var(--gold), transparent);
     }
 
+    .header-logo-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .app-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.5);
+      object-fit: cover;
+    }
+
     .app-header h1 {
       font-family: 'Amiri', serif;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 700;
       color: var(--gold);
       letter-spacing: 0.5px;
@@ -82,7 +100,7 @@
     .app-header p {
       font-size: 13px;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     /* Cards */
@@ -290,7 +308,7 @@
       margin-bottom: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .adhan-header {
@@ -328,6 +346,18 @@
 
     .btn-adhan-play:hover {
       background: var(--gold-light);
+    }
+
+    .adhan-voice-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .adhan-voice-row label {
+      font-size: 12px;
+      color: var(--gold-light);
+      white-space: nowrap;
     }
 
     .adhan-toggle-wrap {
@@ -396,6 +426,197 @@
     .btn-refresh-loc:hover {
       border-color: var(--gold);
       color: var(--gold);
+    }
+
+    /* QURAN LIBRARY SECTION */
+    .quran-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .quran-header h2 {
+      color: var(--gold);
+      font-family: 'Amiri', serif;
+      font-size: 24px;
+    }
+
+    .quran-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .quran-mode-tabs {
+      display: flex;
+      background: rgba(14, 36, 24, 0.7);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .quran-mode-btn {
+      flex: 1;
+      padding: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .quran-mode-btn.active {
+      background: linear-gradient(135deg, var(--green-light), var(--green-main));
+      color: var(--gold);
+    }
+
+    .quran-search {
+      width: 100%;
+      background: rgba(7, 21, 16, 0.9);
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .quran-search:focus {
+      border-color: var(--gold);
+    }
+
+    .surah-list {
+      max-height: 480px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .surah-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .surah-list::-webkit-scrollbar-thumb {
+      background: var(--gold);
+      border-radius: 5px;
+    }
+
+    .surah-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: rgba(14, 36, 24, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .surah-item:hover, .surah-item.playing {
+      background: linear-gradient(135deg, rgba(82, 183, 136, 0.25), rgba(27, 67, 50, 0.6));
+      border-color: var(--gold);
+    }
+
+    .surah-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .surah-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .surah-name {
+      font-family: 'Amiri', serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .surah-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .surah-play-btn {
+      background: var(--gold);
+      color: #071510;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Fixed Audio Player Bar at Bottom when Quran plays */
+    .quran-player-bar {
+      position: fixed;
+      bottom: 72px;
+      left: 0;
+      right: 0;
+      max-width: 540px;
+      margin: 0 auto;
+      background: rgba(14, 36, 24, 0.98);
+      border-top: 1px solid var(--gold);
+      border-bottom: 1px solid var(--card-border);
+      padding: 10px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(15px);
+      z-index: 99;
+      box-shadow: 0 -4px 15px rgba(0,0,0,0.4);
+    }
+
+    .qpb-info .qpb-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .qpb-info .qpb-reciter {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .qpb-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qpb-btn {
+      background: var(--gold);
+      color: #071510;
+      border: none;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
     }
 
     /* Qibla Page */
@@ -665,7 +886,7 @@
       font-weight: 700;
     }
 
-    /* Bottom Navbar */
+    /* Bottom Navbar (4 Tabs) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -680,7 +901,7 @@
       justify-content: space-around;
       align-items: center;
       z-index: 100;
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
     }
 
@@ -695,13 +916,13 @@
       color: var(--text-muted);
       cursor: pointer;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       transition: 0.25s;
     }
 
     .nav-item .nav-icon {
-      font-size: 24px;
+      font-size: 22px;
       transition: transform 0.2s;
     }
 
@@ -758,18 +979,30 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Audio elements: local fallback + archive stream -->
-  <audio id="adhan-audio" preload="auto">
-    <source src="adhan.mp3" type="audio/mpeg">
-    <source src="adhan_makkah.mp3" type="audio/mpeg">
-    <source src="https://ia801608.us.archive.org/32/items/best-azan-you-will-ever-hear-hd-1/Best%20Azan%20You%20Will%20Ever%20Hear%20%5BHD%5D%20%281%29.mp3" type="audio/mpeg">
-  </audio>
+  <!-- Audio elements for Adhan and Quran -->
+  <audio id="adhan-audio" preload="auto"></audio>
+  <audio id="quran-audio" preload="none"></audio>
+
+  <!-- Fixed Quran Player Bar -->
+  <div class="quran-player-bar" id="quran-player-bar">
+    <div class="qpb-info">
+      <div class="qpb-title" id="qpb-title">سورة الفاتحة</div>
+      <div class="qpb-reciter" id="qpb-reciter">الشيخ عبد الباسط عبد الصمد (مرتل)</div>
+    </div>
+    <div class="qpb-controls">
+      <button class="qpb-btn" id="qpb-play-btn" onclick="toggleQuranPlay()">⏸</button>
+      <button class="qpb-btn" style="background: rgba(255,255,255,0.15); color: #fff; width:30px; height:30px; font-size:12px;" onclick="closeQuranBar()">✕</button>
+    </div>
+  </div>
 
   <div class="container">
-    <!-- Header -->
+    <!-- Header with Logo -->
     <header class="app-header">
-      <h1>مواقيت الصلاة والقبلة</h1>
-      <p id="sub-header">حساب دقيق لمواقيت الصلاة واتجاه القبلة</p>
+      <div class="header-logo-wrap">
+        <img src="logo.jpg" alt="Logo" class="app-logo">
+        <h1>مواقيت الصلاة والقرآن</h1>
+      </div>
+      <p id="sub-header">حساب دقيق لمواقيت الصلاة واتجاه القبلة والقرآن الكريم</p>
     </header>
 
     <!-- PAGE 1: PRAYER TIMES -->
@@ -839,12 +1072,21 @@
       <div class="adhan-card">
         <div class="adhan-header">
           <div class="adhan-title">
-            <h3>أذان الشيخ عبد الباسط عبد الصمد 🕌</h3>
-            <span>صوت ندي خاشع مع دخول كل صلاة</span>
+            <h3>صوت الأذان المبارك 🕌</h3>
+            <span>أذان خاشع مع كل صلاة</span>
           </div>
           <button class="btn-adhan-play" id="btn-play-adhan" onclick="togglePlayAdhan()">
             <span>▶</span> استماع للأذان
           </button>
+        </div>
+        <div class="adhan-voice-row">
+          <label>صوت المؤذن:</label>
+          <select class="styled-select" id="adhan-voice-select" onchange="onAdhanVoiceChange(this.value)">
+            <option value="abdulbasit" selected>أذان الشيخ عبد الباسط عبد الصمد رحمه الله ⭐</option>
+            <option value="egypt">أذان مصر الخاشع (الشيخ محمد صديق المنشاوي)</option>
+            <option value="alemadi">أذان الشيخ أحمد العمادي (صوت ندي)</option>
+            <option value="makkah">أذان الحرم المكي الشريف</option>
+          </select>
         </div>
         <div class="adhan-header">
           <label class="adhan-toggle-wrap">
@@ -879,7 +1121,33 @@
       </div>
     </div>
 
-    <!-- PAGE 2: QIBLA -->
+    <!-- PAGE 2: QURAN LIBRARY (SHEIKH ABDUL BASIT COMPLETE 114 SURAHS) -->
+    <div id="page-quran" class="page">
+      <div class="card">
+        <div class="quran-header">
+          <h2>📖 المصحف الشريف كاملاً</h2>
+          <p>بصوت فضيلة القارئ الشيخ عبد الباسط عبد الصمد رحمه الله</p>
+        </div>
+
+        <div class="quran-mode-tabs">
+          <button class="quran-mode-btn active" id="btn-mode-murattal" onclick="switchQuranMode('murattal')">المصحف المرتل (كامل 114 سورة)</button>
+          <button class="quran-mode-btn" id="btn-mode-mujawwad" onclick="switchQuranMode('mujawwad')">المصحف المجود (تلاوة خاشعة)</button>
+        </div>
+
+        <input type="text" class="quran-search" id="quran-search-input" placeholder="🔍 ابحث عن اسم السورة..." oninput="filterSurahs(this.value)">
+
+        <div class="surah-list" id="surah-list-container">
+          <!-- 114 Surahs injected dynamically -->
+        </div>
+      </div>
+
+      <!-- English Developer Signature -->
+      <div class="dev-footer">
+        Created by <strong>Mohamed Elhediny</strong>
+      </div>
+    </div>
+
+    <!-- PAGE 3: QIBLA -->
     <div id="page-qibla" class="page">
       <div class="card qibla-container">
         <div style="text-align: center; margin-bottom: 8px;">
@@ -931,7 +1199,7 @@
       </div>
     </div>
 
-    <!-- PAGE 3: ADHKAR -->
+    <!-- PAGE 4: ADHKAR -->
     <div id="page-adhkar" class="page">
       <div class="adhkar-tabs">
         <button class="adhkar-tab active" id="tab-morning" onclick="switchAdhkar('morning')">🌅 أذكار الصباح</button>
@@ -959,11 +1227,15 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
+  <!-- Bottom Navigation (4 Tabs) -->
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="switchPage('prayers', this)">
       <span class="nav-icon">🕌</span>
       <span>مواقيت الصلاة</span>
+    </button>
+    <button class="nav-item" onclick="switchPage('quran', this)">
+      <span class="nav-icon">📖</span>
+      <span>القرآن الكريم</span>
     </button>
     <button class="nav-item" onclick="switchPage('qibla', this)">
       <span class="nav-icon">🧭</span>
@@ -976,6 +1248,126 @@
   </nav>
 
   <script>
+    // ═════════════════════════════════════════════════════════
+    // SURAHS METADATA (COMPLETE 114 SURAHS)
+    // ═════════════════════════════════════════════════════════
+    const SURAHS = [
+      { id: 1, name: "الفاتحة", verses: 7, type: "مكية" },
+      { id: 2, name: "البقرة", verses: 286, type: "مدنية" },
+      { id: 3, name: "آل عمران", verses: 200, type: "مدنية" },
+      { id: 4, name: "النساء", verses: 176, type: "مدنية" },
+      { id: 5, name: "المائدة", verses: 120, type: "مدنية" },
+      { id: 6, name: "الأنعام", verses: 165, type: "مكية" },
+      { id: 7, name: "الأعراف", verses: 206, type: "مكية" },
+      { id: 8, name: "الأنفال", verses: 75, type: "مدنية" },
+      { id: 9, name: "التوبة", verses: 129, type: "مدنية" },
+      { id: 10, name: "يونس", verses: 109, type: "مكية" },
+      { id: 11, name: "هود", verses: 123, type: "مكية" },
+      { id: 12, name: "يوسف", verses: 111, type: "مكية" },
+      { id: 13, name: "الرعد", verses: 43, type: "مدنية" },
+      { id: 14, name: "إبراهيم", verses: 52, type: "مكية" },
+      { id: 15, name: "الحجر", verses: 99, type: "مكية" },
+      { id: 16, name: "النحل", verses: 128, type: "مكية" },
+      { id: 17, name: "الإسراء", verses: 111, type: "مكية" },
+      { id: 18, name: "الكهف", verses: 110, type: "مكية" },
+      { id: 19, name: "مريم", verses: 98, type: "مكية" },
+      { id: 20, name: "طه", verses: 135, type: "مكية" },
+      { id: 21, name: "الأنبياء", verses: 112, type: "مكية" },
+      { id: 22, name: "الحج", verses: 78, type: "مدنية" },
+      { id: 23, name: "المؤمنون", verses: 118, type: "مكية" },
+      { id: 24, name: "النور", verses: 64, type: "مدنية" },
+      { id: 25, name: "الفرقان", verses: 77, type: "مكية" },
+      { id: 26, name: "الشعراء", verses: 227, type: "مكية" },
+      { id: 27, name: "النمل", verses: 93, type: "مكية" },
+      { id: 28, name: "القصص", verses: 88, type: "مكية" },
+      { id: 29, name: "العنكبوت", verses: 69, type: "مكية" },
+      { id: 30, name: "الروم", verses: 60, type: "مكية" },
+      { id: 31, name: "لقمان", verses: 34, type: "مكية" },
+      { id: 32, name: "السجدة", verses: 30, type: "مكية" },
+      { id: 33, name: "الأحزاب", verses: 73, type: "مدنية" },
+      { id: 34, name: "سبأ", verses: 54, type: "مكية" },
+      { id: 35, name: "فاطر", verses: 45, type: "مكية" },
+      { id: 36, name: "يس", verses: 83, type: "مكية" },
+      { id: 37, name: "الصافات", verses: 182, type: "مكية" },
+      { id: 38, name: "ص", verses: 88, type: "مكية" },
+      { id: 39, name: "الزمر", verses: 75, type: "مكية" },
+      { id: 40, name: "غافر", verses: 85, type: "مكية" },
+      { id: 41, name: "فصلت", verses: 54, type: "مكية" },
+      { id: 42, name: "الشورى", verses: 53, type: "مكية" },
+      { id: 43, name: "الزخرف", verses: 89, type: "مكية" },
+      { id: 44, name: "الدخان", verses: 59, type: "مكية" },
+      { id: 45, name: "الجاثية", verses: 37, type: "مكية" },
+      { id: 46, name: "الأحقاف", verses: 35, type: "مكية" },
+      { id: 47, name: "محمد", verses: 38, type: "مدنية" },
+      { id: 48, name: "الفتح", verses: 29, type: "مدنية" },
+      { id: 49, name: "الحجرات", verses: 18, type: "مدنية" },
+      { id: 50, name: "ق", verses: 45, type: "مكية" },
+      { id: 51, name: "الذاريات", verses: 60, type: "مكية" },
+      { id: 52, name: "الطور", verses: 49, type: "مكية" },
+      { id: 53, name: "النجم", verses: 62, type: "مكية" },
+      { id: 54, name: "القمر", verses: 55, type: "مكية" },
+      { id: 55, name: "الرحمن", verses: 78, type: "مدنية" },
+      { id: 56, name: "الواقعة", verses: 96, type: "مكية" },
+      { id: 57, name: "الحديد", verses: 29, type: "مدنية" },
+      { id: 58, name: "المجادلة", verses: 22, type: "مدنية" },
+      { id: 59, name: "الحشر", verses: 24, type: "مدنية" },
+      { id: 60, name: "الممتحنة", verses: 13, type: "مدنية" },
+      { id: 61, name: "الصف", verses: 14, type: "مدنية" },
+      { id: 62, name: "الجمعة", verses: 11, type: "مدنية" },
+      { id: 63, name: "المنافقون", verses: 11, type: "مدنية" },
+      { id: 64, name: "التغابن", verses: 18, type: "مدنية" },
+      { id: 65, name: "الطلاق", verses: 12, type: "مدنية" },
+      { id: 66, name: "التحريم", verses: 12, type: "مدنية" },
+      { id: 67, name: "الملك", verses: 30, type: "مكية" },
+      { id: 68, name: "القلم", verses: 52, type: "مكية" },
+      { id: 69, name: "الحاقة", verses: 52, type: "مكية" },
+      { id: 70, name: "المعارج", verses: 44, type: "مكية" },
+      { id: 71, name: "نوح", verses: 28, type: "مكية" },
+      { id: 72, name: "الجن", verses: 28, type: "مكية" },
+      { id: 73, name: "المزمل", verses: 20, type: "مكية" },
+      { id: 74, name: "المدثر", verses: 56, type: "مكية" },
+      { id: 75, name: "القيامة", verses: 40, type: "مكية" },
+      { id: 76, name: "الإنسان", verses: 31, type: "مدنية" },
+      { id: 77, name: "المرسلات", verses: 50, type: "مكية" },
+      { id: 78, name: "النبأ", verses: 40, type: "مكية" },
+      { id: 79, name: "النازعات", verses: 46, type: "مكية" },
+      { id: 80, name: "عبس", verses: 42, type: "مكية" },
+      { id: 81, name: "التكوير", verses: 29, type: "مكية" },
+      { id: 82, name: "الانفطار", verses: 19, type: "مكية" },
+      { id: 83, name: "المطففين", verses: 36, type: "مكية" },
+      { id: 84, name: "الانشقاق", verses: 25, type: "مكية" },
+      { id: 85, name: "البروج", verses: 22, type: "مكية" },
+      { id: 86, name: "الطارق", verses: 17, type: "مكية" },
+      { id: 87, name: "الأعلى", verses: 19, type: "مكية" },
+      { id: 88, name: "الغاشية", verses: 26, type: "مكية" },
+      { id: 89, name: "الفجر", verses: 30, type: "مكية" },
+      { id: 90, name: "البلد", verses: 20, type: "مكية" },
+      { id: 91, name: "الشمس", verses: 15, type: "مكية" },
+      { id: 92, name: "الليل", verses: 21, type: "مكية" },
+      { id: 93, name: "الضحى", verses: 11, type: "مكية" },
+      { id: 94, name: "الشرح", verses: 8, type: "مكية" },
+      { id: 95, name: "التين", verses: 8, type: "مكية" },
+      { id: 96, name: "العلق", verses: 19, type: "مكية" },
+      { id: 97, name: "القدر", verses: 5, type: "مكية" },
+      { id: 98, name: "البينة", verses: 8, type: "مدنية" },
+      { id: 99, name: "الزلزلة", verses: 8, type: "مدنية" },
+      { id: 100, name: "العاديات", verses: 11, type: "مكية" },
+      { id: 101, name: "القارعة", verses: 11, type: "مكية" },
+      { id: 102, name: "التكاثر", verses: 8, type: "مكية" },
+      { id: 103, name: "العصر", verses: 3, type: "مكية" },
+      { id: 104, name: "الهمزة", verses: 9, type: "مكية" },
+      { id: 105, name: "الفيل", verses: 5, type: "مكية" },
+      { id: 106, name: "قريش", verses: 4, type: "مكية" },
+      { id: 107, name: "الماعون", verses: 7, type: "مكية" },
+      { id: 108, name: "الكوثر", verses: 3, type: "مكية" },
+      { id: 109, name: "الكافرون", verses: 6, type: "مكية" },
+      { id: 110, name: "النصر", verses: 3, type: "مدنية" },
+      { id: 111, name: "المسد", verses: 5, type: "مكية" },
+      { id: 112, name: "الإخلاص", verses: 4, type: "مكية" },
+      { id: 113, name: "الفلق", verses: 5, type: "مكية" },
+      { id: 114, name: "الناس", verses: 6, type: "مكية" }
+    ];
+
     // ═════════════════════════════════════════════════════════
     // PRESET CITIES & STATE
     // ═════════════════════════════════════════════════════════
@@ -994,6 +1386,13 @@
       madinah: { name: 'المدينة المنورة', lat: 24.5247, lng: 39.5692, method: 'UmmAlQura' }
     };
 
+    const ADHAN_SOURCES = {
+      abdulbasit: 'adhan_abdulbasit.mp3',
+      egypt: 'adhan_egypt.mp3',
+      alemadi: 'adhan.mp3',
+      makkah: 'adhan_makkah.mp3'
+    };
+
     const STATE = {
       cityName: 'ميلانو - إيطاليا',
       lat: 45.4642,
@@ -1004,7 +1403,11 @@
       prayerTimes: null,
       activeAdhkarType: 'morning',
       adhkarCounts: { morning: {}, evening: {} },
-      audioPlaying: false
+      audioPlaying: false,
+      adhanVoice: 'abdulbasit',
+      quranMode: 'murattal',
+      currentSurahId: null,
+      quranPlaying: false
     };
 
     const KAABA_COORDS = { lat: 21.4225, lng: 39.8262 };
@@ -1039,12 +1442,10 @@
       loadAdhkarState();
       startClock();
       renderAdhkar();
+      renderQuranList(SURAHS);
       setupAudioListeners();
       
-      // Immediately calculate prayers with default Milan (Italy)
       calculatePrayers();
-      
-      // Then check if device/browser has specific GPS location
       detectUserLocation();
     });
 
@@ -1059,6 +1460,11 @@
         if (savedMethod) {
           document.getElementById('method-selector').value = savedMethod;
           STATE.method = savedMethod;
+        }
+        const savedVoice = localStorage.getItem('user_adhan_voice');
+        if (savedVoice && ADHAN_SOURCES[savedVoice]) {
+          STATE.adhanVoice = savedVoice;
+          document.getElementById('adhan-voice-select').value = savedVoice;
         }
       } catch(e) {}
     }
@@ -1161,6 +1567,14 @@
       } catch(e) {}
       calculatePrayers();
       showToast('تم تحديث طريقة حساب المواقيت');
+    }
+
+    function onAdhanVoiceChange(val) {
+      STATE.adhanVoice = val;
+      try {
+        localStorage.setItem('user_adhan_voice', val);
+      } catch(e) {}
+      showToast('تم حفظ صوت الأذان المفضل');
     }
 
     // ═════════════════════════════════════════════════════════
@@ -1298,7 +1712,6 @@
         }
       }
 
-      // If all passed today, next is tomorrow's Fajr
       if (!nextPrayer) {
         const tomorrow = new Date(now);
         tomorrow.setDate(tomorrow.getDate() + 1);
@@ -1319,7 +1732,7 @@
         document.getElementById('next-prayer-countdown').textContent = 
           `${String(diffHrs).padStart(2,'0')}:${String(diffMins).padStart(2,'0')}:${String(diffSecs).padStart(2,'0')}`;
 
-        // Check for Adhan trigger (when countdown hits 0)
+        // Check for Adhan trigger
         if (diffMs < 2000 && lastNotifiedPrayer !== nextPrayer.name) {
           lastNotifiedPrayer = nextPrayer.name;
           if (nextPrayer.name !== 'الشروق') {
@@ -1330,7 +1743,7 @@
     }
 
     // ═════════════════════════════════════════════════════════
-    // RELIABLE AUDIO PLAYER (SHEIKH ABDUL BASIT)
+    // ADHAN PLAYER
     // ═════════════════════════════════════════════════════════
     function triggerAdhan(prayerName) {
       const toggle = document.getElementById('auto-adhan-toggle');
@@ -1338,9 +1751,10 @@
 
       const audio = document.getElementById('adhan-audio');
       if (audio) {
+        audio.src = ADHAN_SOURCES[STATE.adhanVoice] || 'adhan.mp3';
         audio.currentTime = 0;
         audio.play().then(() => {
-          showToast(`🕌 حان الآن موعد ${prayerName} - بصوت الشيخ عبد الباسط`);
+          showToast(`🕌 حان الآن موعد ${prayerName} - الله أكبر`);
         }).catch(() => {
           showToast(`🕌 حان موعد ${prayerName}! انقر على الشاشة لسماع الأذان`);
         });
@@ -1359,11 +1773,12 @@
         btn.innerHTML = '<span>▶</span> استماع للأذان';
         showToast('تم إيقاف الأذان');
       } else {
+        audio.src = ADHAN_SOURCES[STATE.adhanVoice] || 'adhan.mp3';
         audio.currentTime = 0;
         audio.play().then(() => {
           STATE.audioPlaying = true;
           btn.innerHTML = '<span>⏸</span> إيقاف الأذان';
-          showToast('🕌 أذان الشيخ عبد الباسط عبد الصمد رحمه الله');
+          showToast('🕌 الأذان يرتفع الآن - تقبل الله منكم');
         }).catch(err => {
           console.error('Audio play error:', err);
           showToast('انقر فوق الشاشة مرة واحدة لتفعيل مشغل الصوت');
@@ -1381,6 +1796,148 @@
           showToast('تقبل الله منا ومنكم صالح الأعمال والصلوات 🤲');
         });
       }
+
+      const qAudio = document.getElementById('quran-audio');
+      if (qAudio) {
+        qAudio.addEventListener('ended', () => {
+          // Play next surah automatically
+          if (STATE.currentSurahId && STATE.currentSurahId < 114) {
+            playSurah(STATE.currentSurahId + 1);
+          } else {
+            STATE.quranPlaying = false;
+            document.getElementById('qpb-play-btn').textContent = '▶';
+          }
+        });
+      }
+    }
+
+    // ═════════════════════════════════════════════════════════
+    // QURAN LIBRARY (SHEIKH ABDUL BASIT COMPLETE 114 SURAHS)
+    // ═════════════════════════════════════════════════════════
+    function renderQuranList(list) {
+      const container = document.getElementById('surah-list-container');
+      container.innerHTML = '';
+
+      list.forEach(s => {
+        const item = document.createElement('div');
+        item.className = `surah-item ${STATE.currentSurahId === s.id && STATE.quranPlaying ? 'playing' : ''}`;
+        item.id = `surah-item-${s.id}`;
+        item.onclick = () => playSurah(s.id);
+
+        item.innerHTML = `
+          <div class="surah-info">
+            <div class="surah-num">${s.id}</div>
+            <div>
+              <div class="surah-name">سورة ${s.name}</div>
+              <div class="surah-meta">${s.type} • ${s.verses} آية</div>
+            </div>
+          </div>
+          <div class="surah-play-btn" id="sbtn-${s.id}">
+            ${STATE.currentSurahId === s.id && STATE.quranPlaying ? '⏸' : '▶'}
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function switchQuranMode(mode) {
+      STATE.quranMode = mode;
+      document.getElementById('btn-mode-murattal').classList.toggle('active', mode === 'murattal');
+      document.getElementById('btn-mode-mujawwad').classList.toggle('active', mode === 'mujawwad');
+
+      // If playing, switch stream of current surah
+      if (STATE.currentSurahId && STATE.quranPlaying) {
+        playSurah(STATE.currentSurahId);
+      } else {
+        showToast(mode === 'murattal' ? 'المصحف المرتل - الشيخ عبد الباسط' : 'المصحف المجود - الشيخ عبد الباسط');
+      }
+    }
+
+    function filterSurahs(query) {
+      const q = query.trim().replace(/^سورة\s+/, '');
+      if (!q) {
+        renderQuranList(SURAHS);
+        return;
+      }
+      const filtered = SURAHS.filter(s => s.name.includes(q) || String(s.id).includes(q));
+      renderQuranList(filtered);
+    }
+
+    function playSurah(surahId) {
+      const surah = SURAHS.find(s => s.id === surahId);
+      if (!surah) return;
+
+      const qAudio = document.getElementById('quran-audio');
+      const bar = document.getElementById('quran-player-bar');
+      const formattedNum = String(surahId).padStart(3, '0');
+
+      let streamUrl = '';
+      let reciterType = '';
+      if (STATE.quranMode === 'mujawwad') {
+        streamUrl = `https://server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/${formattedNum}.mp3`;
+        reciterType = 'الشيخ عبد الباسط عبد الصمد (تلاوة مجودة)';
+      } else {
+        streamUrl = `https://server7.mp3quran.net/basit/${formattedNum}.mp3`;
+        reciterType = 'الشيخ عبد الباسط عبد الصمد (مصحف مرتل)';
+      }
+
+      // If clicking already playing surah, toggle play/pause
+      if (STATE.currentSurahId === surahId && STATE.quranPlaying) {
+        qAudio.pause();
+        STATE.quranPlaying = false;
+        updateQuranUI(surah, false);
+        return;
+      }
+
+      STATE.currentSurahId = surahId;
+      qAudio.src = streamUrl;
+      qAudio.play().then(() => {
+        STATE.quranPlaying = true;
+        bar.style.display = 'flex';
+        document.getElementById('qpb-title').textContent = `سورة ${surah.name}`;
+        document.getElementById('qpb-reciter').textContent = reciterType;
+        document.getElementById('qpb-play-btn').textContent = '⏸';
+        updateQuranUI(surah, true);
+        showToast(`جاري الاستماع لسورة ${surah.name} - بصوت الشيخ عبد الباسط`);
+      }).catch(err => {
+        console.error('Quran audio error:', err);
+        showToast('تعذر تشغيل السورة: تأكد من اتصال الإنترنت');
+      });
+    }
+
+    function toggleQuranPlay() {
+      const qAudio = document.getElementById('quran-audio');
+      const btn = document.getElementById('qpb-play-btn');
+      if (STATE.quranPlaying) {
+        qAudio.pause();
+        STATE.quranPlaying = false;
+        btn.textContent = '▶';
+      } else {
+        qAudio.play();
+        STATE.quranPlaying = true;
+        btn.textContent = '⏸';
+      }
+      const surah = SURAHS.find(s => s.id === STATE.currentSurahId);
+      if (surah) updateQuranUI(surah, STATE.quranPlaying);
+    }
+
+    function updateQuranUI(surah, isPlaying) {
+      document.querySelectorAll('.surah-item').forEach(el => el.classList.remove('playing'));
+      document.querySelectorAll('.surah-play-btn').forEach(el => el.textContent = '▶');
+
+      const activeItem = document.getElementById(`surah-item-${surah.id}`);
+      const activeBtn = document.getElementById(`sbtn-${surah.id}`);
+      if (activeItem && isPlaying) activeItem.classList.add('playing');
+      if (activeBtn) activeBtn.textContent = isPlaying ? '⏸' : '▶';
+    }
+
+    function closeQuranBar() {
+      const qAudio = document.getElementById('quran-audio');
+      qAudio.pause();
+      STATE.quranPlaying = false;
+      document.getElementById('quran-player-bar').style.display = 'none';
+      document.querySelectorAll('.surah-item').forEach(el => el.classList.remove('playing'));
+      document.querySelectorAll('.surah-play-btn').forEach(el => el.textContent = '▶');
     }
 
     // ═════════════════════════════════════════════════════════
