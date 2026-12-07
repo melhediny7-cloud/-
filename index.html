@@ -1986,7 +1986,7 @@
 
         <!-- LIST / AUDIO VIEW -->
         <div id="quran-list-panel">
-          <!-- Reciter Selector (4 Reciters) -->
+          <!-- Reciter Selector (7 Egyptian Masters) -->
           <div class="reciter-grid" id="reciter-selector-wrap">
             <button class="reciter-btn active" id="btn-reciter-basit" onclick="switchReciter('basit')">
               🎙️ عبد الباسط عبد الصمد
@@ -1994,11 +1994,20 @@
             <button class="reciter-btn" id="btn-reciter-minshawi" onclick="switchReciter('minshawi')">
               🎙️ محمد صديق المنشاوي
             </button>
+            <button class="reciter-btn" id="btn-reciter-husary" onclick="switchReciter('husary')">
+              🎙️ محمود خليل الحصري
+            </button>
+            <button class="reciter-btn" id="btn-reciter-banna" onclick="switchReciter('banna')">
+              🎙️ محمود علي البنا
+            </button>
             <button class="reciter-btn" id="btn-reciter-tablawi" onclick="switchReciter('tablawi')">
               🎙️ محمد محمود الطبلاوي
             </button>
-            <button class="reciter-btn" id="btn-reciter-sayed" onclick="switchReciter('sayed')">
-              🎙️ الشيخ سيد سعيد
+            <button class="reciter-btn" id="btn-reciter-refaat" onclick="switchReciter('refaat')">
+              🎙️ الشيخ محمد رفعت
+            </button>
+            <button class="reciter-btn" id="btn-reciter-sayed" onclick="switchReciter('sayed')" style="grid-column: 1 / -1;">
+              🎙️ الشيخ سيد سعيد (تلاوات وحفلات نادرة)
             </button>
           </div>
 
@@ -3274,7 +3283,7 @@
             description: 'تشغيل صوت الأذان تلقائياً عند دخول وقت كل صلاة',
             importance: 5,
             visibility: 1,
-            sound: 'adhan_abdulbasit.wav',
+            sound: 'adhan_abdulbasit.mp3',
             vibration: true
           }).catch(() => {});
         }
@@ -3311,7 +3320,7 @@
                 body: 'الله أكبر الله أكبر — تقبل الله طاعتكم 🤲',
                 schedule: { at: p.time, allowWhileIdle: true },
                 channelId: 'adhan_channel',
-                sound: 'adhan_abdulbasit.wav',
+                sound: 'adhan_abdulbasit.mp3',
                 extra: { prayer: p.name }
               });
             }
@@ -3675,7 +3684,7 @@
           if (durEl && !isNaN(qAudio.duration)) durEl.textContent = formatAudioClock(qAudio.duration);
         });
         qAudio.addEventListener('ended', () => {
-          if (STATE.quranReciter === 'sayed' && STATE.currentSayedTrackIdx !== null) {
+          if (isArchiveModeActive() && STATE.currentSayedTrackIdx !== null) {
             if (STATE.currentSayedTrackIdx + 1 < STATE.sayedTracks.length) {
               playSayedTrack(STATE.currentSayedTrackIdx + 1, true);
               return;
@@ -3708,7 +3717,7 @@
     }
 
     function playAdjacentQuran(delta) {
-      if (STATE.quranReciter === 'sayed' && STATE.currentSayedTrackIdx !== null) {
+      if (isArchiveModeActive() && STATE.currentSayedTrackIdx !== null) {
         const nextIdx = STATE.currentSayedTrackIdx + delta;
         if (nextIdx >= 0 && nextIdx < STATE.sayedTracks.length) {
           playSayedTrack(nextIdx, true);
@@ -3764,7 +3773,7 @@
     }
 
     // ═════════════════════════════════════════════════════════
-    // QURAN LIBRARY (4 RECITERS + FULL READABLE MUSHAF)
+    // QURAN LIBRARY (7 EGYPTIAN MASTERS + FULL READABLE MUSHAF)
     // ═════════════════════════════════════════════════════════
     const RECITERS = {
       basit: {
@@ -3781,19 +3790,64 @@
         murattalUrl: (num) => `https://server10.mp3quran.net/minsh/${num}.mp3`,
         mujawwadUrl: (num) => `https://server10.mp3quran.net/minsh/Almusshaf-Al-Mojawwad/${num}.mp3`
       },
+      husary: {
+        name: 'الشيخ محمود خليل الحصري',
+        short: 'الحصري',
+        hasMujawwad: true,
+        murattalUrl: (num) => `https://server13.mp3quran.net/husr/${num}.mp3`,
+        mujawwadUrl: (num) => `https://server13.mp3quran.net/husr/Almusshaf-Al-Mojawwad/${num}.mp3`
+      },
+      banna: {
+        name: 'الشيخ محمود علي البنا',
+        short: 'البنا',
+        hasMujawwad: true,
+        murattalUrl: (num) => `https://server8.mp3quran.net/bna/${num}.mp3`,
+        mujawwadUrl: (num) => `https://server8.mp3quran.net/bna/Almusshaf-Al-Mojawwad/${num}.mp3`
+      },
       tablawi: {
         name: 'الشيخ محمد محمود الطبلاوي',
         short: 'الطبلاوي',
-        hasMujawwad: false,
+        hasMujawwad: true,
+        mujawwadIsArchive: true,
+        mujawwadNote: '🎙️ <strong>الشيخ محمد محمود الطبلاوي (المصحف المجود):</strong> تلاوات مجودة خاشعة من المصحف المجود الكامل.',
+        mujawwadCacheKey: 'tablawi_mujawwad_tracks_v1',
+        mujawwadCollections: [
+          'Sheikh.Mohammed.Mahmood.al-tablawi.mojawad.uP.bY.ReDa.MoHamMeD',
+          'crdwsiy2018_gmail_00cc201c'
+        ],
         murattalUrl: (num) => `https://server12.mp3quran.net/tblawi/${num}.mp3`
+      },
+      refaat: {
+        name: 'الشيخ محمد رفعت',
+        short: 'محمد رفعت',
+        hasMujawwad: false,
+        isArchiveCollection: true,
+        archiveNote: '🎙️ <strong>الشيخ محمد رفعت (قيثارة السماء):</strong> تسجيلات صوت القاهرة والتلاوات الإذاعية المجودة النادرة.',
+        archiveCacheKey: 'refaat_tracks_v1',
+        archiveCollections: [
+          'quran-by-mohammad-ref3at-high-quality--cairosound-quran-86part',
+          '05729aM.Refat'
+        ]
       },
       sayed: {
         name: 'الشيخ سيد سعيد',
         short: 'سيد سعيد',
         hasMujawwad: false,
-        isArchiveCollection: true
+        isArchiveCollection: true,
+        archiveNote: '🎙️ <strong>الشيخ سيد سعيد (سلطان القراء):</strong> تلاوات مجودة وحفلات خارجية خاشعة ونادرة.',
+        archiveCacheKey: 'sayed_saeed_tracks_v1',
+        archiveCollections: [
+          'Tasjilat-Mojawada_Kharijia_Sayed-Said_uP_bY_mUSLEm',
+          'Sayed_Saiid_uP_bY_mUSLEm'
+        ]
       }
     };
+
+    function isArchiveModeActive() {
+      const r = RECITERS[STATE.quranReciter];
+      if (!r) return false;
+      return !!(r.isArchiveCollection || (r.mujawwadIsArchive && STATE.quranMode === 'mujawwad'));
+    }
 
     function switchQuranView(view) {
       STATE.quranView = view;
@@ -3829,13 +3883,13 @@
       if (!container) return;
       container.innerHTML = '';
 
-      if (STATE.quranReciter === 'sayed') {
-        renderSayedTracks(list);
+      if (isArchiveModeActive()) {
+        renderArchiveTracks(list);
         return;
       }
 
       list.forEach(s => {
-        const isPlayingThis = (STATE.currentSurahId === s.id && STATE.quranPlaying && STATE.quranReciter !== 'sayed');
+        const isPlayingThis = (STATE.currentSurahId === s.id && STATE.quranPlaying && !isArchiveModeActive());
         const item = document.createElement('div');
         item.className = `surah-item ${isPlayingThis ? 'playing' : ''}`;
         item.id = `surah-item-${s.id}`;
@@ -3859,35 +3913,29 @@
       });
     }
 
-    async function loadSayedSaeedTracks() {
+    async function loadActiveArchiveTracks() {
+      const r = RECITERS[STATE.quranReciter];
+      if (!r) return;
+      const cacheKey = r.isArchiveCollection ? r.archiveCacheKey : r.mujawwadCacheKey;
+      const collections = r.isArchiveCollection ? r.archiveCollections : r.mujawwadCollections;
       const container = document.getElementById('surah-list-container');
-      if (STATE.sayedTracksLoaded && STATE.sayedTracks.length > 0) {
-        renderSayedTracks(STATE.sayedTracks);
-        return;
-      }
 
-      // Check localStorage cache first
       try {
-        const cached = localStorage.getItem('sayed_saeed_tracks_v1');
+        const cached = localStorage.getItem(cacheKey);
         if (cached) {
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed) && parsed.length > 0) {
             STATE.sayedTracks = parsed;
             STATE.sayedTracksLoaded = true;
-            renderSayedTracks(STATE.sayedTracks);
+            renderArchiveTracks(STATE.sayedTracks);
             return;
           }
         }
       } catch(e) {}
 
       if (container) {
-        container.innerHTML = '<div style="text-align:center; padding:24px; color:var(--gold-light);">⏳ جاري تحميل تلاوات الشيخ سيد سعيد النادرة...</div>';
+        container.innerHTML = `<div style="text-align:center; padding:24px; color:var(--gold-light);">⏳ جاري تحميل تلاوات ${r.name}...</div>`;
       }
-
-      const collections = [
-        'Tasjilat-Mojawada_Kharijia_Sayed-Said_uP_bY_mUSLEm',
-        'Sayed_Saiid_uP_bY_mUSLEm'
-      ];
 
       let tracks = [];
       for (const colId of collections) {
@@ -3924,21 +3972,22 @@
         STATE.sayedTracks = tracks;
         STATE.sayedTracksLoaded = true;
         try {
-          localStorage.setItem('sayed_saeed_tracks_v1', JSON.stringify(tracks));
+          localStorage.setItem(cacheKey, JSON.stringify(tracks));
         } catch(e) {}
-        renderSayedTracks(tracks);
+        renderArchiveTracks(tracks);
       } else if (container) {
         container.innerHTML = `
           <div style="text-align:center; padding:20px; color:var(--text-muted); line-height:1.8;">
-            تعذر تحميل قائمة تلاوات الشيخ سيد سعيد حالياً — تأكد من اتصالك بالإنترنت ثم أعد المحاولة.
-            <br><button class="mushaf-btn primary" style="margin-top:10px;" onclick="loadSayedSaeedTracks()">🔄 إعادة المحاولة</button>
+            تعذر تحميل قائمة تلاوات ${r.name} حالياً — تأكد من اتصالك بالإنترنت ثم أعد المحاولة.
+            <br><button class="mushaf-btn primary" style="margin-top:10px;" onclick="loadActiveArchiveTracks()">🔄 إعادة المحاولة</button>
           </div>
         `;
       }
     }
 
-    function renderSayedTracks(tracks) {
+    function renderArchiveTracks(tracks) {
       const container = document.getElementById('surah-list-container');
+      const r = RECITERS[STATE.quranReciter] || RECITERS.sayed;
       if (!container) return;
       container.innerHTML = '';
 
@@ -3948,7 +3997,7 @@
       }
 
       tracks.forEach((t, displayIdx) => {
-        const isPlayingThis = (STATE.quranReciter === 'sayed' && STATE.currentSayedTrackIdx === t.idx && STATE.quranPlaying);
+        const isPlayingThis = (isArchiveModeActive() && STATE.currentSayedTrackIdx === t.idx && STATE.quranPlaying);
         const item = document.createElement('div');
         item.className = `surah-item ${isPlayingThis ? 'playing' : ''}`;
         item.id = `sayed-item-${t.idx}`;
@@ -3959,7 +4008,7 @@
             <div class="surah-num">${displayIdx + 1}</div>
             <div style="min-width:0;">
               <div class="surah-name" style="font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.title}</div>
-              <div class="surah-meta">الشيخ سيد سعيد • تلاوة مجودة نادرة</div>
+              <div class="surah-meta">${r.name} • تلاوة مجودة</div>
             </div>
           </div>
           <div class="surah-play-btn" id="sayed-btn-${t.idx}">
@@ -3972,16 +4021,17 @@
 
     function playSayedTrack(trackIdx, forcePlay = false) {
       const track = STATE.sayedTracks.find(t => t.idx === trackIdx);
+      const r = RECITERS[STATE.quranReciter] || RECITERS.sayed;
       if (!track) return;
 
       const qAudio = document.getElementById('quran-audio');
       const bar = document.getElementById('quran-player-bar');
 
-      if (!forcePlay && STATE.quranReciter === 'sayed' && STATE.currentSayedTrackIdx === trackIdx && STATE.quranPlaying) {
+      if (!forcePlay && isArchiveModeActive() && STATE.currentSayedTrackIdx === trackIdx && STATE.quranPlaying) {
         qAudio.pause();
         STATE.quranPlaying = false;
         document.getElementById('qpb-play-btn').textContent = '▶';
-        renderSayedTracks(STATE.sayedTracks);
+        renderArchiveTracks(STATE.sayedTracks);
         return;
       }
 
@@ -3992,19 +4042,19 @@
         STATE.quranPlaying = true;
         bar.style.display = 'flex';
         document.getElementById('qpb-title').textContent = track.title;
-        document.getElementById('qpb-reciter').textContent = 'الشيخ سيد سعيد (تلاوة مجودة)';
+        document.getElementById('qpb-reciter').textContent = `${r.name} (تلاوة مجودة)`;
         document.getElementById('qpb-play-btn').textContent = '⏸';
-        renderSayedTracks(STATE.sayedTracks);
-        showToast(`🎙️ جاري الاستماع للشيخ سيد سعيد`);
+        renderArchiveTracks(STATE.sayedTracks);
+        showToast(`🎙️ جاري الاستماع لـ ${r.name}`);
       }).catch(err => {
-        console.error('Sayed Saeed audio error:', err);
+        console.error('Archive audio error:', err);
         showToast('تعذر تشغيل التلاوة: تأكد من اتصال الإنترنت');
       });
     }
 
     function switchReciter(reciter) {
       STATE.quranReciter = reciter;
-      ['basit', 'minshawi', 'tablawi', 'sayed'].forEach(r => {
+      ['basit', 'minshawi', 'husary', 'banna', 'tablawi', 'refaat', 'sayed'].forEach(r => {
         const el = document.getElementById(`btn-reciter-${r}`);
         if (el) el.classList.toggle('active', r === reciter);
       });
@@ -4016,34 +4066,44 @@
       const searchInput = document.getElementById('quran-search-input');
       if (searchInput) searchInput.value = '';
 
-      if (reciter === 'sayed') {
+      if (info.isArchiveCollection) {
         if (modeWrap) modeWrap.style.display = 'none';
-        if (sayedNote) sayedNote.style.display = 'block';
+        if (sayedNote) {
+          sayedNote.innerHTML = info.archiveNote;
+          sayedNote.style.display = 'block';
+        }
         showToast(`🎙️ تم اختيار ${info.name}`);
-        loadSayedSaeedTracks();
+        loadActiveArchiveTracks();
         return;
       }
 
       if (modeWrap) modeWrap.style.display = 'flex';
-      if (sayedNote) sayedNote.style.display = 'none';
 
       if (!info.hasMujawwad) {
         mujawwadBtn.style.opacity = '0.4';
         mujawwadBtn.style.pointerEvents = 'none';
-        mujawwadBtn.title = `المصحف المجود غير متوفر لـ ${info.short}`;
         STATE.quranMode = 'murattal';
         document.getElementById('btn-mode-murattal').classList.add('active');
         mujawwadBtn.classList.remove('active');
       } else {
         mujawwadBtn.style.opacity = '';
         mujawwadBtn.style.pointerEvents = '';
-        mujawwadBtn.title = '';
       }
 
+      if (info.mujawwadIsArchive && STATE.quranMode === 'mujawwad') {
+        if (sayedNote) {
+          sayedNote.innerHTML = info.mujawwadNote;
+          sayedNote.style.display = 'block';
+        }
+        showToast(`🎙️ تم اختيار ${info.name} (مجود)`);
+        loadActiveArchiveTracks();
+        return;
+      }
+
+      if (sayedNote) sayedNote.style.display = 'none';
       showToast(`🎙️ تم اختيار ${info.name}`);
       renderQuranList(SURAHS);
 
-      // Re-play current surah with the new reciter (forcePlay = true fixes pause bug!)
       if (STATE.currentSurahId && STATE.quranPlaying) {
         playSurah(STATE.currentSurahId, true);
       }
@@ -4055,7 +4115,22 @@
       document.getElementById('btn-mode-mujawwad').classList.toggle('active', mode === 'mujawwad');
 
       const info = RECITERS[STATE.quranReciter] || RECITERS.basit;
-      if (STATE.currentSurahId && STATE.quranPlaying && STATE.quranReciter !== 'sayed') {
+      const sayedNote = document.getElementById('sayed-note');
+
+      if (info.mujawwadIsArchive && mode === 'mujawwad') {
+        if (sayedNote) {
+          sayedNote.innerHTML = info.mujawwadNote;
+          sayedNote.style.display = 'block';
+        }
+        showToast(`🎙️ المصحف المجود - ${info.short}`);
+        loadActiveArchiveTracks();
+        return;
+      }
+
+      if (sayedNote) sayedNote.style.display = 'none';
+      renderQuranList(SURAHS);
+
+      if (STATE.currentSurahId && STATE.quranPlaying && !isArchiveModeActive()) {
         playSurah(STATE.currentSurahId, true);
       } else {
         showToast(mode === 'murattal' ? `المصحف المرتل - ${info.short}` : `المصحف المجود - ${info.short}`);
@@ -4064,13 +4139,13 @@
 
     function filterSurahs(query) {
       const q = query.trim().replace(/^سورة\s+/, '');
-      if (STATE.quranReciter === 'sayed') {
+      if (isArchiveModeActive()) {
         if (!q) {
-          renderSayedTracks(STATE.sayedTracks);
+          renderArchiveTracks(STATE.sayedTracks);
           return;
         }
         const filtered = STATE.sayedTracks.filter(t => t.title.toLowerCase().includes(q.toLowerCase()));
-        renderSayedTracks(filtered);
+        renderArchiveTracks(filtered);
         return;
       }
 
@@ -4086,15 +4161,14 @@
       const surah = SURAHS.find(s => s.id === surahId);
       if (!surah) return;
 
-      // If Sayed Saeed is active and user clicked "Listen" from Mushaf reader, use Abdul Basit or Tablawi
-      const activeReciterKey = (STATE.quranReciter === 'sayed') ? 'tablawi' : STATE.quranReciter;
+      const activeReciterKey = isArchiveModeActive() ? 'husary' : STATE.quranReciter;
       const reciter = RECITERS[activeReciterKey] || RECITERS.basit;
 
       const qAudio = document.getElementById('quran-audio');
       const bar = document.getElementById('quran-player-bar');
       const formattedNum = String(surahId).padStart(3, '0');
 
-      const useMujawwad = (STATE.quranMode === 'mujawwad' && reciter.hasMujawwad);
+      const useMujawwad = (STATE.quranMode === 'mujawwad' && reciter.hasMujawwad && !reciter.mujawwadIsArchive);
       const streamUrl = useMujawwad ? reciter.mujawwadUrl(formattedNum) : reciter.murattalUrl(formattedNum);
       const reciterType = `${reciter.name} (${useMujawwad ? 'تلاوة مجودة' : 'مصحف مرتل'})`;
 
@@ -4136,8 +4210,8 @@
         STATE.quranPlaying = true;
         btn.textContent = '⏸';
       }
-      if (STATE.quranReciter === 'sayed') {
-        renderSayedTracks(STATE.sayedTracks);
+      if (isArchiveModeActive()) {
+        renderArchiveTracks(STATE.sayedTracks);
       } else {
         const surah = SURAHS.find(s => s.id === STATE.currentSurahId);
         if (surah) updateQuranUI(surah, STATE.quranPlaying);

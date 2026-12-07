@@ -10,7 +10,7 @@
  * 5. Opening/focusing app when notification is clicked
  */
 
-const CACHE_NAME = 'prayer-app-v9';
+const CACHE_NAME = 'prayer-app-v10';
 const STATIC_ASSETS = [
   './',
   './index.html',
