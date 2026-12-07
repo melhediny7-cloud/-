@@ -25,11 +25,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare clean web bundle (www)
+      - name: Prepare clean web bundle (www) + Offline Complete Quran (114 Surahs)
         run: |
           mkdir -p www
           cp index.html sw.js manifest.json adhan.min.js www/ 2>/dev/null || true
           cp adhan*.mp3 logo.jpg icon-*.png www/ 2>/dev/null || true
+          curl -fsSL "https://api.alquran.cloud/v1/quran/quran-uthmani" -o www/quran-uthmani.json || echo "Offline Quran fetch skipped"
 
       - name: Install Capacitor & Local Notifications
         run: |
