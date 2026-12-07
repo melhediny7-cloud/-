@@ -1,9 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "adhan-time",
+  "main": "worker.js",
   "compatibility_date": "2026-09-03",
   "observability": {
     "enabled": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SUBSCRIPTIONS",
+      "id": "c5ca6ba9a0d34ad2a46bc130d1f84001"
+    }
+  ],
+  "triggers": {
+    "crons": ["* * * * *"]
   },
   "assets": {
     "directory": "."

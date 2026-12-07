@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Islamic Prayer Times - Professional Service Worker
  * Created by Mohamed Elhediny
  *
@@ -10,7 +10,7 @@
  * 5. Opening/focusing app when notification is clicked
  */
 
-const CACHE_NAME = 'prayer-app-v2';
+const CACHE_NAME = 'prayer-app-v9';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -20,15 +20,28 @@ const STATIC_ASSETS = [
   './adhan_makkah.mp3',
   './adhan.mp3',
   './logo.jpg',
+  './icon-192.png',
+  './icon-512.png',
   './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS).catch((err) => {
-        console.warn('[SW] Some assets could not be cached:', err);
-      });
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of STATIC_ASSETS) {
+        try {
+          const res = await fetch(asset);
+          if (res.ok) {
+            // Safari Fix: Strip redirected flag before caching
+            const toCache = res.redirected
+              ? new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers })
+              : res;
+            await cache.put(asset, toCache);
+          }
+        } catch (err) {
+          console.warn('[SW] Could not pre-cache:', asset, err);
+        }
+      }
     })
   );
   self.skipWaiting();
@@ -47,17 +60,78 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+
+  // Never intercept API calls or cross-origin audio/Quran API requests
+  if (url.pathname.startsWith('/api/') || url.origin !== self.location.origin) return;
+
+  // Network-first for HTML navigations so updates load immediately
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
+    event.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(event.request);
+          const cleanRes = response.redirected
+            ? new Response(response.body, { status: response.status, statusText: response.statusText, headers: response.headers })
+            : response;
+          if (cleanRes.ok) {
+            const cloned = cleanRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
+          }
+          return cleanRes;
+        } catch (err) {
+          const cached = await caches.match(event.request) || await caches.match('./index.html');
+          if (cached) return cached;
+          throw err;
+        }
+      })()
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (response.ok && event.request.url.startsWith(self.location.origin)) {
+    (async () => {
+      // 1. Try cache first
+      const cached = await caches.match(event.request);
+      if (cached) {
+        // Strip redirected flag if present in cached response
+        if (cached.redirected) {
+          return new Response(cached.body, {
+            status: cached.status,
+            statusText: cached.statusText,
+            headers: cached.headers
+          });
+        }
+        return cached;
+      }
+
+      try {
+        // 2. Fetch from network
+        const response = await fetch(event.request);
+
+        // Safari Fix: Strip redirected flag so WebKit doesn't throw "Response served by service worker has redirections"
+        if (response.redirected) {
+          return new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: response.headers
+          });
+        }
+
+        if (response.ok && url.origin === self.location.origin) {
           const cloned = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
         }
+
         return response;
-      });
-    }).catch(() => caches.match('./index.html'))
+      } catch (err) {
+        if (event.request.mode === 'navigate') {
+          const fallback = await caches.match('./index.html');
+          if (fallback) return fallback;
+        }
+        throw err;
+      }
+    })()
   );
 });
 
@@ -122,8 +196,8 @@ function startPrayerMonitor() {
       lastNotifiedPrayer = '';
     }
     for (const prayer of scheduledPrayers) {
-      const diff = prayer.timeMs - now;
-      if (diff >= -1000 && diff <= 2000) {
+      const elapsed = now - prayer.timeMs;
+      if (elapsed >= 0 && elapsed <= 60000) {
         const key = todayStr + '-' + prayer.name;
         if (lastNotifiedPrayer === key) continue;
         lastNotifiedPrayer = key;
@@ -165,7 +239,7 @@ function showAdhanNotification(prayerName, customBody) {
       { action: 'dismiss', title: '\u0625\u063a\u0644\u0627\u0642' }
     ],
     data: {
-      url: self.location.origin + self.registration.scope,
+      url: self.location.origin + self.registration.scope + '?playAdhan=' + encodeURIComponent(prayerName),
       type: 'adhan',
       prayer: prayerName
     }
@@ -191,13 +265,18 @@ function showDhikrNotification(dhikr) {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   if (event.action === 'dismiss') return;
+
   const targetUrl = (event.notification.data && event.notification.data.url)
     ? event.notification.data.url
-    : self.location.origin;
+    : self.location.origin + self.registration.scope + '?playAdhan=1';
+
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
       for (const client of windowClients) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
+          if ('navigate' in client) {
+            client.navigate(targetUrl);
+          }
           return client.focus();
         }
       }
@@ -207,11 +286,41 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  if (!event.data) return;
-  try {
-    const data = event.data.json();
-    event.waitUntil(showAdhanNotification(data.prayer || '\u0627\u0644\u0635\u0644\u0627\u0629', data.body));
-  } catch (e) {
-    event.waitUntil(showAdhanNotification('\u0627\u0644\u0635\u0644\u0627\u0629'));
+  let title = '🕌 حان موعد الصلاة';
+  let body = 'الله أكبر الله أكبر - تقبل الله طاعتكم 🤲';
+  let prayer = '';
+
+  if (event.data) {
+    try {
+      const data = event.data.json();
+      if (data.title) title = data.title;
+      if (data.body) body = data.body;
+      if (data.prayer) prayer = data.prayer;
+    } catch (e) {
+      try {
+        const text = event.data.text();
+        if (text) body = text;
+      } catch (err) {}
+    }
   }
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: body,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      tag: 'adhan-cloud-push',
+      requireInteraction: true,
+      vibrate: [400, 150, 400, 150, 400],
+      actions: [
+        { action: 'open', title: '📖 فتح وسماع الأذان' },
+        { action: 'dismiss', title: '✖ إغلاق' }
+      ],
+      data: {
+        url: self.location.origin + self.registration.scope + (prayer ? '?playAdhan=' + encodeURIComponent(prayer) : '?playAdhan=1'),
+        type: 'adhan',
+        prayer: prayer
+      }
+    })
+  );
 });

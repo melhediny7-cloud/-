@@ -1,0 +1,16 @@
+name = "adhan-time"
+main = "worker.js"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "PRAYER_SUBS"
+id = "a55e984adc054911a7e5afded9340d6e"

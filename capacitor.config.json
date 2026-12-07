@@ -1,0 +1,13 @@
+{
+  "appId": "com.mohamedelhediny.prayertimes",
+  "appName": "مواقيت الصلاة والقرآن",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#1B4332",
+      "sound": "adhan_abdulbasit.mp3"
+    }
+  }
+}
