@@ -10,7 +10,7 @@
  * 5. Opening/focusing app when notification is clicked
  */
 
-const CACHE_NAME = 'prayer-app-v10';
+const CACHE_NAME = 'prayer-app-v12';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -51,7 +51,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys
+          .filter((k) => k !== CACHE_NAME && k !== 'quran-offline-v1' && k !== 'quran-audio-offline-v1')
+          .map((k) => caches.delete(k))
       )
     )
   );
@@ -62,7 +64,20 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Never intercept API calls or cross-origin audio/Quran API requests
+  // Serve downloaded offline Quran MP3 recitations even when cross-origin
+  if (url.pathname.toLowerCase().endsWith('.mp3') && url.origin !== self.location.origin) {
+    event.respondWith(
+      (async () => {
+        const audioCache = await caches.open('quran-audio-offline-v1');
+        const cachedAudio = await audioCache.match(event.request.url);
+        if (cachedAudio) return cachedAudio;
+        return fetch(event.request);
+      })()
+    );
+    return;
+  }
+
+  // Never intercept API calls or other cross-origin requests
   if (url.pathname.startsWith('/api/') || url.origin !== self.location.origin) return;
 
   // Network-first for HTML navigations so updates load immediately

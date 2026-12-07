@@ -1175,6 +1175,27 @@
       color: #071510;
     }
 
+    .surah-dl-btn {
+      background: rgba(82, 183, 136, 0.14);
+      border: 1px solid rgba(82, 183, 136, 0.45);
+      color: var(--green-mint);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .surah-dl-btn.saved {
+      background: rgba(82, 183, 136, 0.28);
+      border-color: var(--green-mint);
+      color: #fff;
+    }
+
     /* Mushaf Reader Panel */
     .mushaf-reader {
       display: none;
@@ -1984,6 +2005,18 @@
           <button class="mushaf-btn primary" onclick="openBookmarkedSurah()">متابعة القراءة</button>
         </div>
 
+        <!-- 100% Offline Mushaf Download / Status Banner -->
+        <div class="adhan-status-bar" id="offline-quran-bar" style="margin-bottom:8px;">
+          <span id="offline-quran-status">📥 حمّل المصحف كاملاً (114 سورة) للقراءة والبحث بدون إنترنت</span>
+          <button class="btn-unlock-audio" id="btn-download-offline-quran" onclick="downloadFullOfflineQuran()">📥 تحميل بدون نت</button>
+        </div>
+
+        <!-- Offline Saved Audio Counter -->
+        <div class="adhan-status-bar" id="offline-audio-bar" style="margin-bottom:12px; display:none;">
+          <span id="offline-audio-count">🎧 التلاوات المحفوظة بدون نت: 0</span>
+          <button class="btn-unlock-audio" style="border-color:#ff7b7b; color:#ff9e9e; background:rgba(255,100,100,0.12);" onclick="clearAllOfflineAudio()">🗑️ مسح الصوتيات</button>
+        </div>
+
         <!-- LIST / AUDIO VIEW -->
         <div id="quran-list-panel">
           <!-- Reciter Selector (7 Egyptian Masters) -->
@@ -2428,6 +2461,8 @@
       mushafFontSize: 25,
       mushafVerseByVerse: false,
       mushafPaperTheme: false,
+      offlineQuranSurahs: null,
+      offlineAudioUrls: {},
       sayedTracks: [],
       sayedTracksLoaded: false,
       currentSayedTrackIdx: null,
@@ -2669,6 +2704,8 @@
       populateMushafSurahSelect();
       renderJuzList();
       updateBookmarkBanner();
+      initOfflineQuran();
+      loadOfflineAudioIndex();
       renderHijriOccasionsAndFasting(new Date());
       startClock();
       renderAdhkar();
@@ -3878,6 +3915,107 @@
       }
     }
 
+    // ═════════════════════════════════════════════════════════
+    // OFFLINE AUDIO DOWNLOAD MANAGER (ALL 7 RECITERS)
+    // ═════════════════════════════════════════════════════════
+    const OFFLINE_AUDIO_CACHE = 'quran-audio-offline-v1';
+
+    function loadOfflineAudioIndex() {
+      try {
+        const saved = localStorage.getItem('offline_audio_urls_v1');
+        if (saved) STATE.offlineAudioUrls = JSON.parse(saved) || {};
+      } catch(e) {
+        STATE.offlineAudioUrls = {};
+      }
+      updateOfflineAudioBar();
+    }
+
+    function saveOfflineAudioIndex() {
+      try {
+        localStorage.setItem('offline_audio_urls_v1', JSON.stringify(STATE.offlineAudioUrls));
+      } catch(e) {}
+      updateOfflineAudioBar();
+    }
+
+    function updateOfflineAudioBar() {
+      const bar = document.getElementById('offline-audio-bar');
+      const txt = document.getElementById('offline-audio-count');
+      const count = Object.keys(STATE.offlineAudioUrls || {}).length;
+      if (!bar || !txt) return;
+      if (count > 0) {
+        bar.style.display = 'flex';
+        bar.classList.add('ready');
+        txt.textContent = `🎧 التلاوات المحفوظة بدون نت: ${count} تلاوة`;
+      } else {
+        bar.style.display = 'none';
+      }
+    }
+
+    function getSurahStreamUrl(surahId) {
+      const activeReciterKey = isArchiveModeActive() ? 'husary' : STATE.quranReciter;
+      const reciter = RECITERS[activeReciterKey] || RECITERS.basit;
+      const formattedNum = String(surahId).padStart(3, '0');
+      const useMujawwad = (STATE.quranMode === 'mujawwad' && reciter.hasMujawwad && !reciter.mujawwadIsArchive);
+      return useMujawwad ? reciter.mujawwadUrl(formattedNum) : reciter.murattalUrl(formattedNum);
+    }
+
+    async function toggleOfflineAudioDownload(url, label, btnEl) {
+      if (!('caches' in window)) {
+        showToast('⚠️ متصفحك لا يدعم حفظ الصوتيات محلياً');
+        return;
+      }
+
+      if (STATE.offlineAudioUrls[url]) {
+        // Already saved — remove it to free space
+        try {
+          const cache = await caches.open(OFFLINE_AUDIO_CACHE);
+          await cache.delete(url);
+        } catch(e) {}
+        delete STATE.offlineAudioUrls[url];
+        saveOfflineAudioIndex();
+        if (btnEl) { btnEl.classList.remove('saved'); btnEl.textContent = '⬇️'; btnEl.title = 'تحميل للاستماع بدون نت'; }
+        showToast(`🗑️ تم حذف «${label}» من المحفوظات`);
+        return;
+      }
+
+      if (btnEl) { btnEl.textContent = '⏳'; btnEl.style.pointerEvents = 'none'; }
+      showToast(`⏳ جاري تحميل «${label}» للاستماع بدون نت...`);
+
+      try {
+        let res;
+        try {
+          res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+        } catch(corsErr) {
+          // Fallback to opaque no-cors response (still playable offline via Service Worker!)
+          res = await fetch(url, { mode: 'no-cors' });
+        }
+        const cache = await caches.open(OFFLINE_AUDIO_CACHE);
+        await cache.put(url, res);
+        STATE.offlineAudioUrls[url] = { label, savedAt: Date.now() };
+        saveOfflineAudioIndex();
+        if (btnEl) { btnEl.classList.add('saved'); btnEl.textContent = '✅'; btnEl.title = 'محفوظة بدون نت (اضغط للحذف)'; }
+        showToast(`✅ تم حفظ «${label}» — تعمل الآن بدون إنترنت!`);
+      } catch(err) {
+        console.error('Offline audio download error:', err);
+        if (btnEl) { btnEl.textContent = '⬇️'; }
+        showToast('⚠️ تعذر تحميل التلاوة — تأكد من اتصالك بالإنترنت');
+      } finally {
+        if (btnEl) btnEl.style.pointerEvents = '';
+      }
+    }
+
+    async function clearAllOfflineAudio() {
+      if ('caches' in window) {
+        try { await caches.delete(OFFLINE_AUDIO_CACHE); } catch(e) {}
+      }
+      STATE.offlineAudioUrls = {};
+      saveOfflineAudioIndex();
+      if (isArchiveModeActive()) renderArchiveTracks(STATE.sayedTracks);
+      else renderQuranList(SURAHS);
+      showToast('🗑️ تم مسح جميع التلاوات الصوتية المحفوظة');
+    }
+
     function renderQuranList(list) {
       const container = document.getElementById('surah-list-container');
       if (!container) return;
@@ -3890,6 +4028,8 @@
 
       list.forEach(s => {
         const isPlayingThis = (STATE.currentSurahId === s.id && STATE.quranPlaying && !isArchiveModeActive());
+        const url = getSurahStreamUrl(s.id);
+        const isSaved = !!STATE.offlineAudioUrls[url];
         const item = document.createElement('div');
         item.className = `surah-item ${isPlayingThis ? 'playing' : ''}`;
         item.id = `surah-item-${s.id}`;
@@ -3899,11 +4039,12 @@
             <div class="surah-num">${s.id}</div>
             <div>
               <div class="surah-name">سورة ${s.name}</div>
-              <div class="surah-meta">${s.type} • ${s.verses} آية</div>
+              <div class="surah-meta">${s.type} • ${s.verses} آية ${isSaved ? '• ✅ بدون نت' : ''}</div>
             </div>
           </div>
           <div class="surah-actions">
             <button class="surah-read-btn" onclick="event.stopPropagation(); openSurahReader(${s.id})">📖 قراءة</button>
+            <button class="surah-dl-btn ${isSaved ? 'saved' : ''}" title="${isSaved ? 'محفوظة بدون نت (اضغط للحذف)' : 'تحميل للاستماع بدون نت'}" onclick="event.stopPropagation(); toggleOfflineAudioDownload('${url}', 'سورة ${s.name}', this)">${isSaved ? '✅' : '⬇️'}</button>
             <div class="surah-play-btn" id="sbtn-${s.id}" onclick="event.stopPropagation(); playSurah(${s.id}, false)">
               ${isPlayingThis ? '⏸' : '▶'}
             </div>
@@ -3998,6 +4139,9 @@
 
       tracks.forEach((t, displayIdx) => {
         const isPlayingThis = (isArchiveModeActive() && STATE.currentSayedTrackIdx === t.idx && STATE.quranPlaying);
+        const isSaved = !!STATE.offlineAudioUrls[t.url];
+        const safeUrl = t.url.replace(/'/g, "\\'");
+        const safeTitle = t.title.replace(/'/g, "\\'");
         const item = document.createElement('div');
         item.className = `surah-item ${isPlayingThis ? 'playing' : ''}`;
         item.id = `sayed-item-${t.idx}`;
@@ -4008,11 +4152,14 @@
             <div class="surah-num">${displayIdx + 1}</div>
             <div style="min-width:0;">
               <div class="surah-name" style="font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.title}</div>
-              <div class="surah-meta">${r.name} • تلاوة مجودة</div>
+              <div class="surah-meta">${r.name} • تلاوة مجودة ${isSaved ? '• ✅ بدون نت' : ''}</div>
             </div>
           </div>
-          <div class="surah-play-btn" id="sayed-btn-${t.idx}">
-            ${isPlayingThis ? '⏸' : '▶'}
+          <div class="surah-actions">
+            <button class="surah-dl-btn ${isSaved ? 'saved' : ''}" title="${isSaved ? 'محفوظة بدون نت (اضغط للحذف)' : 'تحميل للاستماع بدون نت'}" onclick="event.stopPropagation(); toggleOfflineAudioDownload('${safeUrl}', '${safeTitle}', this)">${isSaved ? '✅' : '⬇️'}</button>
+            <div class="surah-play-btn" id="sayed-btn-${t.idx}">
+              ${isPlayingThis ? '⏸' : '▶'}
+            </div>
           </div>
         `;
         container.appendChild(item);
@@ -4238,6 +4385,115 @@
     }
 
     // ═════════════════════════════════════════════════════════
+    // 100% OFFLINE FULL QURAN ENGINE (114 SURAHS — APK + PWA)
+    // ═════════════════════════════════════════════════════════
+    const OFFLINE_QURAN_CACHE = 'quran-offline-v1';
+    const OFFLINE_QURAN_KEY = './quran-uthmani.json';
+
+    function updateOfflineQuranUI(ready, msg) {
+      const bar = document.getElementById('offline-quran-bar');
+      const txt = document.getElementById('offline-quran-status');
+      const btn = document.getElementById('btn-download-offline-quran');
+      if (!bar || !txt) return;
+      if (ready) {
+        bar.classList.add('ready');
+        txt.textContent = msg || '✅ المصحف الشريف كاملاً (114 سورة) جاهز للقراءة والبحث بدون إنترنت!';
+        if (btn) btn.style.display = 'none';
+      } else {
+        bar.classList.remove('ready');
+        txt.textContent = msg || '📥 حمّل المصحف كاملاً (114 سورة) للقراءة والبحث بدون إنترنت';
+        if (btn) { btn.style.display = ''; btn.disabled = false; btn.textContent = '📥 تحميل بدون نت'; }
+      }
+    }
+
+    function parseFullQuranPayload(json) {
+      const surahs = json?.data?.surahs || json?.surahs;
+      if (!Array.isArray(surahs) || surahs.length < 114) return null;
+      const map = {};
+      for (const s of surahs) {
+        map[s.number] = (s.ayahs || []).map(a => ({ n: a.numberInSurah, t: a.text }));
+      }
+      return map;
+    }
+
+    async function initOfflineQuran() {
+      // 1. Check Cache Storage first (user already downloaded offline Mushaf in PWA)
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open(OFFLINE_QURAN_CACHE);
+          const cachedRes = await cache.match(OFFLINE_QURAN_KEY);
+          if (cachedRes) {
+            const json = await cachedRes.json();
+            const parsed = parseFullQuranPayload(json);
+            if (parsed) {
+              STATE.offlineQuranSurahs = parsed;
+              updateOfflineQuranUI(true);
+              return;
+            }
+          }
+        } catch(e) {}
+      }
+
+      // 2. Check bundled local ./quran-uthmani.json (included inside Android APK automatically!)
+      try {
+        const localRes = await fetch(OFFLINE_QURAN_KEY);
+        if (localRes.ok) {
+          const ct = localRes.headers.get('content-type') || '';
+          if (ct.includes('json')) {
+            const json = await localRes.json();
+            const parsed = parseFullQuranPayload(json);
+            if (parsed) {
+              STATE.offlineQuranSurahs = parsed;
+              updateOfflineQuranUI(true, '✅ المصحف مدمج بالكامل (114 سورة) — يعمل بدون إنترنت 100%');
+              return;
+            }
+          }
+        }
+      } catch(e) {}
+    }
+
+    async function downloadFullOfflineQuran() {
+      const btn = document.getElementById('btn-download-offline-quran');
+      const txt = document.getElementById('offline-quran-status');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التحميل...'; }
+      if (txt) txt.textContent = '⏳ جاري تحميل المصحف الشريف كاملاً (114 سورة — حوالي 1.4 ميجا)...';
+
+      try {
+        const res = await fetch('https://api.alquran.cloud/v1/quran/quran-uthmani');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const textData = await res.text();
+        const json = JSON.parse(textData);
+        const parsed = parseFullQuranPayload(json);
+        if (!parsed) throw new Error('Invalid Quran data');
+
+        STATE.offlineQuranSurahs = parsed;
+
+        if ('caches' in window) {
+          const cache = await caches.open(OFFLINE_QURAN_CACHE);
+          await cache.put(
+            OFFLINE_QURAN_KEY,
+            new Response(textData, { headers: { 'Content-Type': 'application/json; charset=utf-8' } })
+          );
+        }
+
+        updateOfflineQuranUI(true);
+        showToast('✅ تم تحميل المصحف كاملاً! يمكنك القراءة والبحث بدون إنترنت دائماً');
+      } catch(err) {
+        console.error('Offline Quran download error:', err);
+        updateOfflineQuranUI(false, '⚠️ تعذر التحميل — تأكد من الإنترنت وحاول مرة أخرى');
+        showToast('تعذر تحميل المصحف الكامل، تأكد من اتصالك بالإنترنت');
+      }
+    }
+
+    function stripArabicTashkeel(str) {
+      return (str || '')
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+        .replace(/[إأآٱ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه');
+    }
+
+    // ═════════════════════════════════════════════════════════
     // READABLE MUSHAF (QURAN READER WITH OFFLINE CACHE & BOOKMARK)
     // ═════════════════════════════════════════════════════════
     function toArabicIndic(num) {
@@ -4363,13 +4619,20 @@
       try { localStorage.setItem('mushaf_bookmark_surah', String(surahId)); } catch(e) {}
       updateBookmarkBanner();
 
-      // 1. Check offline localStorage cache first
+      // 1. Priority 1: Full Offline Mushaf (bundled in APK or downloaded to Cache API — 0ms, 100% offline!)
       const cacheKey = `quran_text_uthmani_${surahId}`;
       let ayahs = null;
-      try {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) ayahs = JSON.parse(cached);
-      } catch(e) {}
+      if (STATE.offlineQuranSurahs && STATE.offlineQuranSurahs[surahId]) {
+        ayahs = STATE.offlineQuranSurahs[surahId];
+      }
+
+      // 2. Priority 2: Per-surah localStorage cache
+      if (!ayahs) {
+        try {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached) ayahs = JSON.parse(cached);
+        } catch(e) {}
+      }
 
       // 2. Fetch from AlQuran Cloud API (with jsDelivr fallback)
       if (!ayahs) {
@@ -4584,6 +4847,35 @@
       }
 
       resultsEl.innerHTML = '<div style="text-align:center; padding:20px; color:var(--gold-light);">⏳ جاري البحث في آيات القرآن الكريم...</div>';
+
+      // Priority 1: Instant 100% Offline Search if full Mushaf is available!
+      if (STATE.offlineQuranSurahs) {
+        const normQuery = stripArabicTashkeel(query);
+        const matches = [];
+        for (const s of SURAHS) {
+          const list = STATE.offlineQuranSurahs[s.id] || [];
+          for (const a of list) {
+            if (stripArabicTashkeel(a.t).includes(normQuery)) {
+              matches.push({ surahNum: s.id, surahName: `سورة ${s.name}`, ayahNum: a.n, text: a.t });
+              if (matches.length >= 60) break;
+            }
+          }
+          if (matches.length >= 60) break;
+        }
+        if (matches.length === 0) {
+          resultsEl.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted);">لم يتم العثور على آيات مطابقة لبحثك.</div>';
+          return;
+        }
+        resultsEl.innerHTML = `<div style="font-size:12px; color:var(--green-mint); margin-bottom:6px;">⚡ بحث فوري بدون إنترنت — تم العثور على ${matches.length} نتيجة:</div>` +
+          matches.map(m => `
+            <div class="verse-result-item" onclick="openSurahReader(${m.surahNum})">
+              <div style="font-family:'Amiri',serif; font-size:18px; line-height:1.8; color:#fff; margin-bottom:6px;">${m.text}</div>
+              <div style="font-size:11.5px; color:var(--gold);">📖 ${m.surahName} — آية ${m.ayahNum} (اضغط لفتح السورة)</div>
+            </div>
+          `).join('');
+        return;
+      }
+
       try {
         const res = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(query)}/all/quran-simple-clean`);
         if (!res.ok) throw new Error('Network error');
