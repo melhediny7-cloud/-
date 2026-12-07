@@ -1,0 +1,67 @@
+name: Build Android APK (Offline Adhan)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare clean web bundle (www)
+        run: |
+          mkdir -p www
+          cp index.html sw.js manifest.json adhan.min.js www/ 2>/dev/null || true
+          cp adhan*.mp3 logo.jpg icon-*.png www/ 2>/dev/null || true
+
+      - name: Install Capacitor & Local Notifications
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
+
+      - name: Add Android platform & sync assets
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Bundle Adhan MP3 into Android res/raw for locked-screen alarm
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          if [ -f adhan_abdulbasit.mp3 ]; then
+            cp adhan_abdulbasit.mp3 android/app/src/main/res/raw/adhan_abdulbasit.mp3
+          elif [ -f adhan.mp3 ]; then
+            cp adhan.mp3 android/app/src/main/res/raw/adhan_abdulbasit.mp3
+          fi
+
+      - name: Add exact alarm & notification permissions to AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i '/<uses-permission android:name="android.permission.INTERNET"/a \    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />' "$MANIFEST"
+
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload downloadable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: prayer-times-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
