@@ -44,18 +44,19 @@ jobs:
       - name: Generate Native Android App Icon & Islamic Splash Screen
         run: |
           mkdir -p resources
+          SRC_ICON=""
           if [ -f icon-512.png ]; then
-            cp icon-512.png resources/icon-only.png
-            cp icon-512.png resources/icon-foreground.png
-            cp icon-512.png resources/splash.png
-            cp icon-512.png resources/splash-dark.png
+            SRC_ICON="icon-512.png"
           elif [ -f icon-192.png ]; then
-            cp icon-192.png resources/icon-only.png
-            cp icon-192.png resources/icon-foreground.png
-            cp icon-192.png resources/splash.png
-            cp icon-192.png resources/splash-dark.png
+            SRC_ICON="icon-192.png"
           fi
-          npx capacitor-assets generate --android --iconBackgroundColor '#071510' --iconBackgroundColorDark '#071510' --splashBackgroundColor '#071510' --splashBackgroundColorDark '#071510' || true
+          if [ -n "$SRC_ICON" ]; then
+            cp "$SRC_ICON" resources/icon-only.png
+            cp "$SRC_ICON" resources/splash.png
+            cp "$SRC_ICON" resources/splash-dark.png
+            npx capacitor-assets generate --android --iconBackgroundColor '#071510' --iconBackgroundColorDark '#071510' --splashBackgroundColor '#071510' --splashBackgroundColorDark '#071510'
+            sed -i 's|@mipmap/ic_launcher_background|@color/ic_launcher_background|g' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml 2>/dev/null || true
+          fi
 
       - name: Style Android Status Bar & Navigation Bar (#071510 Emerald Dark)
         run: |
