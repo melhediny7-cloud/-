@@ -3,18 +3,8 @@
   "version": "2.0.0",
   "description": "Islamic Prayer Times, Qibla & Quran PWA with 24/7 Cloudflare Workers Web Push",
   "main": "worker.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
-  },
   "dependencies": {
-    "@block65/webcrypto-web-push": "^1.0.2",
-    "express": "^4.19.2",
-    "web-push": "^3.6.7"
-  },
-  "devDependencies": {
-    "wrangler": "^3.99.0"
+    "@block65/webcrypto-web-push": "^1.0.2"
   },
   "engines": {
     "node": ">=18.0.0"
