@@ -32,14 +32,37 @@ jobs:
           cp adhan*.mp3 logo.jpg icon-*.png www/ 2>/dev/null || true
           curl -fsSL "https://api.alquran.cloud/v1/quran/quran-uthmani" -o www/quran-uthmani.json || echo "Offline Quran fetch skipped"
 
-      - name: Install Capacitor & Local Notifications
+      - name: Install Capacitor, Local Notifications & Assets Generator
         run: |
-          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/assets
 
       - name: Add Android platform & sync assets
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Generate Native Android App Icon & Islamic Splash Screen
+        run: |
+          mkdir -p resources
+          if [ -f icon-512.png ]; then
+            cp icon-512.png resources/icon-only.png
+            cp icon-512.png resources/icon-foreground.png
+            cp icon-512.png resources/splash.png
+            cp icon-512.png resources/splash-dark.png
+          elif [ -f icon-192.png ]; then
+            cp icon-192.png resources/icon-only.png
+            cp icon-192.png resources/icon-foreground.png
+            cp icon-192.png resources/splash.png
+            cp icon-192.png resources/splash-dark.png
+          fi
+          npx capacitor-assets generate --android --iconBackgroundColor '#071510' --iconBackgroundColorDark '#071510' --splashBackgroundColor '#071510' --splashBackgroundColorDark '#071510' || true
+
+      - name: Style Android Status Bar & Navigation Bar (#071510 Emerald Dark)
+        run: |
+          STYLES="android/app/src/main/res/values/styles.xml"
+          if [ -f "$STYLES" ]; then
+            sed -i 's/<\/style>/    <item name="android:statusBarColor">#071510<\/item>\n        <item name="android:navigationBarColor">#071510<\/item>\n    <\/style>/' "$STYLES"
+          fi
 
       - name: Bundle Adhan MP3 into Android res/raw for locked-screen alarm
         run: |
